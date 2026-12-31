@@ -34,7 +34,8 @@ function sticker(c,id,x,y,w,angle=0){
  function oval(x,y,r,h,f,s=dark,l=3,a=0){c.beginPath();c.ellipse(x,y,r,h,a,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke()}}
  function face(y=48){oval(42,y,2.5,5,dark,null);oval(58,y,2.5,5,dark,null);path('M41 '+(y+8)+'q9 12 18 0',null,dark,3)}
  function heart(x,y,size,col=pink){c.save();c.translate(x,y);c.scale(size/100,size/100);path('M50 91C37 80 4 59 4 34C4 9 33 4 50 26C69 2 96 12 96 34C96 59 63 80 50 91Z',col,dark,4);path('M16 36Q17 26 27 25',null,'white',5);c.restore()}
- if(Object.hasOwn(sprites,id))drawSprite(c,id)
+ if(Object.hasOwn(scraps,id))scrapObject(c,id)
+ else if(Object.hasOwn(sprites,id))drawSprite(c,id)
  else if(pictureIcons[id])c.drawImage(pictureIcons[id],0,0,100,100)
  else if(Object.hasOwn(ornaments,id)||Object.hasOwn(words,id))customArt(c,id)
  else switch(id){
@@ -66,8 +67,11 @@ function sticker(c,id,x,y,w,angle=0){
 }
 function geometry(l,s={}){
  let [cols,rows]=layouts[l],width=1000,p=s.padding??(cols>1?46:58),gap=s.gap??(cols>1?26:40),side=(width-p*2-gap*(cols-1))/cols,foot=(cols>1?132:166)+(s.stamp?46:0)
- let height=p+rows*side+(rows-1)*gap+foot
- return{width,height,p,side,foot,cells:Array.from({length:rows*cols},(_,i)=>({x:p+(i%cols)*(side+gap),y:p+Math.floor(i/cols)*(side+gap),w:side}))}
+ const paper=paperOf(s)
+ if(paper){p=s.padding??103;side=(width-p*2-gap*(cols-1))/cols;foot=197+(s.stamp?46:0)}
+ const top=paper?201:p
+ let height=top+rows*side+(rows-1)*gap+foot
+ return{width,height,p,side,foot,cells:Array.from({length:rows*cols},(_,i)=>({x:p+(i%cols)*(side+gap),y:top+Math.floor(i/cols)*(side+gap),w:side}))}
 }
 function contrast(hex){let n=parseInt(hex.slice(1),16);return ((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>143?'#241e33':'#fffaf1'}
 function backdrop(c,s,g){

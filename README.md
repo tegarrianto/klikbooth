@@ -9,6 +9,21 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
+## [Scrapbook](https://tegarrianto.github.io/klikbooth/?koleksi=scrapbook)
+
+Tekan **Scrapbook** di tab Bingkai. Studio membuka bingkai Mixtape dengan satu slot kosong. Jika ada foto yang sudah dimasukkan, tata letak aktif tetap dipakai. Pilih koleksi dari menu di atas gambar kecil bingkai atau cari “scrapbook” di galeri.
+
+| Koleksi | Tema |
+| --- | --- |
+| Pop | Mixtape, Matinee, Headliner, Orbit, Level Up, Disco Club |
+| Jalan | Air Mail, Tide Club, Campfire, Flower Shop, Dog Park, Book Club |
+| Jajan | Kopi Susu, Matcha, Berry Jam, Slice Club, Ramen Bar, Sundae |
+
+- **Edit tulisan** untuk mengganti judul, catatan kecil, dan tahun. Gunakan **Acak huruf** untuk mengubah kombinasi potongan kertas atau pilih salah satu dari 20 font biasa.
+- **PNG transparan** mengunduh lapisan bingkai tanpa foto. Taruh foto di bawah lapisan ini di editor lain.
+- **Desain → Bagikan** menghasilkan tautan agar teman bisa mengisi bingkai dengan foto mereka sendiri.
+- **Unduh** menyimpan hasil yang sudah berisi foto.
+
 ## Coba sesi pertamamu
 
 1. Pilih satu dari enam tata letak, mulai dari satu foto sampai enam foto.
@@ -26,9 +41,9 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 84 bingkai dalam 14 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 102 bingkai dalam 17 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
-| Stiker | 176 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
+| Stiker | 189 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, 20 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 
@@ -56,6 +71,7 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **art.js** menggambar bingkai dan aksesori.
 - **studio.js** mengatur desain, lapisan, koleksi dan link berbagi.
 - **style.css** dan **arcade.css** mengatur tampilan responsif dan cetak.
+- **scrapbook.js** mengatur kolase, tipografi guntingan, dan ekspor lapisan transparan.
 - **pixel.js** mengatur stiker pixel, slot kosong, dan pilihan font.
 - **world.js** menggambar lanskap pixel di luar kanvas foto.
 - **kedipita.js** menangani urutan foto, draf lokal, ilustrasi Kedip Biru, dan pilihan ukuran hasil.

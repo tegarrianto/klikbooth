@@ -53,10 +53,10 @@ function initPack(){
  const pack=$('pack')
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
- top.className='row';top.append(wrap.firstElementChild,button('Galeri · 84',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
+ top.className='row';top.append(wrap.firstElementChild,button('Galeri · 102',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
  if(state.mode){
  let row=$('layouts').parentElement;row.innerHTML='<div class="row"><h3>'+modes[state.mode]+'</h3><span class="meta">'+track().length+' gambar</span></div><p class="sub">Rekam 2 detik atau unggah 2–20 foto berurutan. Ketuk pratinjau untuk menjeda.</p>'
- row.firstChild.prepend(button("Galeri · 84",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
+ row.firstChild.prepend(button("Galeri · 102",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
  let hidden=document.createElement('div');hidden.id='layouts';hidden.hidden=true;row.append(hidden)
  }
 }
@@ -264,7 +264,7 @@ function cameraEffects(video,shoot){
  return {reflect:v=>{mirror=v;faces=[];overlay.getContext('2d').clearRect(0,0,560,560)},lock:()=>{sel.disabled=true},stamp}
 }
 
-const galleryOrder=[13,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
+const galleryOrder=[13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
 function catalog(){
  let liked=new Set()
  try{liked=new Set(JSON.parse(localStorage.getItem('klikbooth-favorites')||'[]'))}catch{}
@@ -281,12 +281,12 @@ function catalog(){
  title.textContent=groups[j];grid.className='grid frameSet';group.append(title,grid)
  for(let i=j*6;i<j*6+6;i++){
  const frame=frames[i]
- if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]).toLowerCase().includes(q))continue
+ if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]+(paperOf({frame:i})?' scrapbook twibbon kolase':'')).toLowerCase().includes(q))continue
  n++
  let div=document.createElement('div');div.className='galleryTile'
  const thumb=tile(frame[0],i===state.frame,()=>{modal.close();commit(()=>{page=j;chooseFrame(state,i)});reveal()},div)
  if(!previews.has(i)){
- const s=initial();chooseFrame(s,i);if(state.mode)s.layout=0
+ const s=initial();chooseFrame(s,i);if(state.mode||paperOf(s))s.layout=0
  render(thumb,s,170);previews.set(i,thumb)
  }else thumb.replaceWith(previews.get(i))
  const heart=button('',()=>{
