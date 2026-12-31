@@ -9,9 +9,24 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
-## [Scrapbook](https://tegarrianto.github.io/klikbooth/?koleksi=scrapbook)
+## Kedipita v7 · Diary, Pixel & Musik
 
-Tekan **Scrapbook** di tab Bingkai. Studio membuka bingkai Mixtape dengan satu slot kosong. Jika ada foto yang sudah dimasukkan, tata letak aktif tetap dipakai. Pilih koleksi dari menu di atas gambar kecil bingkai atau cari “scrapbook” di galeri.
+Tekan **Scrapbook**, **Pixel**, atau **Musik** di tab Bingkai. Tiap tema baru punya susunan foto sendiri. Ketuk tanda tambah untuk mengisi slot, lalu geser foto untuk mengatur potongannya. Ganti jumlah foto lewat **Tata letak**. Foto di luar jumlah slot tetap ada di sesi dan muncul lagi saat jumlah slot ditambah.
+
+| Koleksi | Tema |
+| --- | --- |
+| [Scrapbook · Diary](https://tegarrianto.github.io/klikbooth/?koleksi=diary) | Sore Sore, Dear Me, Blue Notes, Matcha Trip, Cat Nap, Kabar Baik |
+| [Scrapbook · Poster](https://tegarrianto.github.io/klikbooth/?koleksi=poster) | Overtime, Loud Cut, Kota Kita, Pop Soda, Roll 08, Hotline |
+| [Pixel · Worlds](https://tegarrianto.github.io/klikbooth/?koleksi=pixel) | Sunset Run, Cloud Hop, Star Catch, Kebun Mini, Deep Save, Magic Loot |
+| [Pixel · Desktop](https://tegarrianto.github.io/klikbooth/?koleksi=desktop) | Pink OS, Dial Up, Cat Chat, Co-op, Mint Cam, Save Slot |
+| [Musik · Mixtape](https://tegarrianto.github.io/klikbooth/?koleksi=musik) | Biru AM, Kaset Sore, B-Side, Petal FM, Sea Glass, Last Train |
+| [Musik · 8-bit](https://tegarrianto.github.io/klikbooth/?koleksi=8bit) | Bit Beat, Dream FM, Heart Sync, Boss Radio, Lagoon, Orbit 99 |
+
+**Edit lagu** membuka kolom judul lagu, artis, dan potongan lirik hingga 105 karakter. Pilih gaya Player, Sorot lirik, atau Gelombang 8-bit. Kamu juga bisa menambahkan kartu ke bingkai lama lewat **Teks → Kartu musik**. Judul, artis, dan lirik bawaan adalah contoh rekaan. Kartu ini hiasan visual tanpa audio. Teks yang diisi ikut tersimpan di draf dan tautan desain.
+
+## [Scrapbook klasik](https://tegarrianto.github.io/klikbooth/?koleksi=scrapbook)
+
+Pilih koleksi Kolase di menu bingkai atau cari “scrapbook” di galeri.
 
 | Koleksi | Tema |
 | --- | --- |
@@ -41,9 +56,9 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 102 bingkai dalam 17 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 138 bingkai dalam 23 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
-| Stiker | 189 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
+| Stiker | 198 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, 20 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 
@@ -72,6 +87,7 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **studio.js** mengatur desain, lapisan, koleksi dan link berbagi.
 - **style.css** dan **arcade.css** mengatur tampilan responsif dan cetak.
 - **scrapbook.js** mengatur kolase, tipografi guntingan, dan ekspor lapisan transparan.
+- **zine.js** mengatur posisi dan rotasi slot, tema baru, serta kartu musik.
 - **pixel.js** mengatur stiker pixel, slot kosong, dan pilihan font.
 - **world.js** menggambar lanskap pixel di luar kanvas foto.
 - **kedipita.js** menangani urutan foto, draf lokal, ilustrasi Kedip Biru, dan pilihan ukuran hasil.

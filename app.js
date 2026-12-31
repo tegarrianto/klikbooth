@@ -23,9 +23,9 @@ const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
 const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
-const paperEntry=new URLSearchParams(location.search).get('koleksi')==='scrapbook'
-function startState(){let s=initial();chooseFrame(s,paperEntry?paperStart:78);return s}
-let state=startState(),tab='Bingkai',page=paperEntry?paperPage:13,chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],messageTimer
+const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132]]).get(new URLSearchParams(location.search).get('koleksi'))??78
+function startState(){let s=initial();chooseFrame(s,entryFrame);return s}
+let state=startState(),tab='Bingkai',page=Math.floor(entryFrame/6),chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],messageTimer
 const clone=s=>({...s,photo:s.photo.map(p=>({...p})),items:s.items.map(p=>({...p}))})
 function record(){before.push(clone(state));if(before.length>24)before.shift();after=[];let reels=new Set([state.clip]);let used=new Set(state.photo.map(p=>p.img).filter(Boolean));for(let k=before.length-1;k>=0;k--){before[k].photo.forEach(p=>{if(p.img)used.add(p.img)});reels.add(before[k].clip);if(used.size>12||reels.size>3){before.splice(0,k+1);break}}}
 function commit(fn){record();fn();refresh()}
@@ -81,6 +81,8 @@ function render(el,s,width,editing=false){
  let g=geometry(s.layout,s),h=Math.round(width*g.height/1000)
  if(el.width!==width||el.height!==h){el.width=width;el.height=h}
  let c=el.getContext('2d');c.setTransform(width/1000,0,0,h/g.height,0,0);c.imageSmoothingQuality='high'
+ const full=g;g={...full,height:full.contentH}
+ if(zineOf(s))renderZine(c,s,g,editing);else{
  backdrop(c,s,g)
  const theme=paperOf(s)
  if(theme)paperBacking(c,s,g,theme)
@@ -96,8 +98,11 @@ function render(el,s,width,editing=false){
  c.fillText(s.text,500,g.height-g.foot*.51-(s.stamp?22:0),s.decor&&[0,24].includes(s.frame)?450:s.frame>=78&&s.decor?536:650)
  if(s.stamp){c.font='700 30px DM';c.fillText(s.stamp,500,g.height-32,570)}
  }
+ }
+ if(s.music)drawSong(c,s,g)
+ g=full
  s.items.forEach((p,i)=>{let y=p.y*g.height;if(p.id==='label')paintLabel(c,p,y);else sticker(c,p.id,p.x,y,p.w,p.angle);if(editing&&chosen===i){c.save();c.translate(p.x,y);c.rotate(p.angle*Math.PI/180);c.lineWidth=5;c.strokeStyle='white';c.setLineDash([12,7]);let fh=labelHeight(p);c.strokeRect(-p.w/2,-fh/2,p.w,fh);c.restore()}})
- if(editing&&slot>=0){let {x,y,w}=g.cells[slot];c.lineWidth=6;c.strokeStyle='white';c.setLineDash([16,9]);c.strokeRect(x+3,y+3,w-6,w-6);c.setLineDash([])}
+ if(editing&&g.cells[slot]){let {x,y,w,a}=g.cells[slot];c.save();c.translate(x+w/2,y+w/2);c.rotate((a||0)*Math.PI/180);c.translate(-x-w/2,-y-w/2);c.lineWidth=6;c.strokeStyle='white';c.setLineDash([16,9]);c.strokeRect(x+3,y+3,w-6,w-6);c.restore()}
 }
 function fit(){
  let {width:w,height:h}=view.getBoundingClientRect(),mobile=innerWidth<=900,ratio=geom().height/1000
@@ -119,7 +124,7 @@ const clamp=(v,max=1,min=-max)=>Math.max(min,Math.min(max,v))
 view.onpointerdown=e=>{
  if(e.button!==0||drag)return
  let {x,y}=coord(e),g=geom(),i=state.items.findLastIndex(p=>hitObject(p,x-p.x,y-p.y*g.height))
- let k=g.cells.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.w)
+ let k=g.cells.findLastIndex(b=>inPrint(b,x,y))
  drag={x,y,i,k,cx:e.clientX,cy:e.clientY,px:pan.x,py:pan.y,moved:false,old:clone(state)}
  view.setPointerCapture(e.pointerId)
 }
@@ -132,11 +137,11 @@ view.onpointermove=e=>{
  if(!d.moved){record();chosen=d.i;slot=-1;tab='Stiker'}
  let p=state.items[d.i],old=d.old.items[d.i];p.x=clamp(old.x+x-d.x,1000,0);p.y=clamp(old.y+(y-d.y)/g.height,1,0);draw()
  }else if(!state.mode&&d.k>=0&&src(state,d.k)&&(zoom<=1||slot===d.k)){
- let p=state.photo[d.k],img=src(state,d.k),old=d.old.photo[d.k],side=g.side,r=img.width/img.height
+ let p=state.photo[d.k],img=src(state,d.k),old=d.old.photo[d.k],side=g.cells[d.k].w,r=img.width/img.height
  if(p.rot%180)r=1/r
  let mx=(Math.max(1,r)*p.z-1)*side/2,my=(Math.max(1,1/r)*p.z-1)*side/2
  if(!d.moved){record();slot=d.k;chosen=-1}
- p.x=mx?clamp(old.x+(x-d.x)/mx):0;p.y=my?clamp(old.y+(y-d.y)/my):0;draw()
+ const delta=rotatePoint(x-d.x,y-d.y,-g.cells[d.k].a||0);p.x=mx?clamp(old.x+delta.x/mx):0;p.y=my?clamp(old.y+delta.y/my):0;draw()
  }else{pan={x:d.px+dx,y:d.py+dy};fit()}
  d.moved=true
 }
@@ -148,7 +153,7 @@ view.onpointerup=e=>{
  if(chosen>=0)tab='Stiker'
  else if(state.mode&&d.k>=0){if(!track().length){pick();return}playPause();return}
  else if(d.k>=0){if(!src(state,d.k)){pick(d.k);return}slot=d.k}
- else if(d.x>0&&d.x<1000&&d.y<geom().height&&(d.y>geom().height-geom().foot||paperOf(state)&&d.y>0&&d.y<201))tab='Teks'
+ else if(d.x>0&&d.x<1000&&d.y<geom().height&&(d.y>geom().contentH-geom().foot||(paperOf(state)||zineOf(state))&&d.y>0&&d.y<201))tab='Teks'
  refresh();reveal()
 }
 view.onpointercancel=()=>{drag=null;controls()}
@@ -186,7 +191,7 @@ function layoutIcon(i){
 }
 function chooseFrame(s,k){
  startPaper(s,k)
- s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true
+ s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true;pickZine(s)
  if(!s.custom){s.text=frames[k][2];s.font=frames[k][6]??([2,11,17].includes(k)?3:0);s.size=k>=78?84:s.font?66:92;s.ink=''}
 }
 function tile(label,selected,fn,el,extra=''){
@@ -195,7 +200,7 @@ function tile(label,selected,fn,el,extra=''){
  let cv=canvas(180);btn.firstChild.prepend(cv);btn.onclick=fn;el.append(btn);return cv
 }
 function framesPanel(){
- panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / 17</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
+ panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / '+groups.length+'</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
  initPack();paperTools()
  layouts.forEach((l,i)=>{let b=document.createElement('button');b.title=b.ariaLabel=l[2];b.innerHTML=layoutIcon(i);b.setAttribute('aria-pressed',i===state.layout);if(i===state.layout)b.className='selected';b.onclick=()=>commit(()=>{state.layout=i;zoomTo(1)});$('layouts').append(b)})
  $('prev').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+groups.length-1)%groups.length];controls()};$('next').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+1)%groups.length];controls()}
@@ -209,13 +214,14 @@ function textPanel(){
  panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf · 20</h3><div id="fontBox"></div></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
  $('caption').value=state.text;let typing=false;$('caption').oninput=e=>{if(!typing)record();typing=true;state.custom=true;state.text=e.target.value;draw()};$('caption').onblur=()=>typing=false
  if(paperOf(state))paperFields()
+ songControls()
  fontGrid($('fontBox'),paperOf(state)&&state.cutout?-1:state.font,i=>commit(()=>{state.font=i;state.custom=true;if(paperOf(state))state.cutout=false}))
  colors(state.ink||contrast(state.end||state.color),v=>{state.ink=v;state.custom=true})
  slider('Ukuran teks',state.size,30,115,'',v=>{state.size=v;state.custom=true})
- let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:''});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
+ let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
 }
 function stickerPanel(){
- panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">189 stiker</span></div>'
+ panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">198 stiker</span></div>'
  let p=state.items[chosen]
  if(p){
  panel.insertAdjacentHTML('beforeend','<div class="row"><strong>'+(p.id==='label'?'Teks bebas':stickers[p.id])+'</strong><button class="dangerText" id="remove">'+icon('trash')+'Hapus</button></div>')
@@ -250,7 +256,7 @@ modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().l
 $('help').onclick=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Pilih Scrapbook untuk bingkai kolase. Di tab Teks kamu bisa mengganti judul, catatan dan tahun. Ketuk kotak bertanda tambah untuk memilih foto. Tombol bulan mengganti suasana studio tanpa mengubah hasil fotomu.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
 $('reset').onclick=()=>{
  dialog('Mulai ulang sesi?','<p>Semua perubahan di sesi ini akan dihapus. Draf tersimpan dan koleksi tetap ada. Unduh dulu kalau kamu ingin menyimpan hasilnya.</p><div class="row"><button class="secondary wide" id="cancel">Batal</button><button class="danger wide" id="confirm">Mulai ulang</button></div>')
- $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Pixel';findSticker='';state=startState();before=[];after=[];page=paperEntry?paperPage:13;slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
+ $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Pixel';findSticker='';state=startState();before=[];after=[];page=Math.floor(entryFrame/6);slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
 }
 let target=-1
 function pick(index=-1){target=index;$('file').multiple=index<0;$('file').click()}

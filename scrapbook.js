@@ -268,18 +268,19 @@ function paperFields(){
  $('fontBox').parentNode.querySelector('h3').textContent=state.cutout?'Font biasa · 20':'Jenis huruf · 20'
  $('caption').parentNode.querySelector('h3').textContent='Judul kolase'
 }
-function jumpToPaper(){
- commit(()=>{page=paperPage;chooseFrame(state,paperStart);slot=chosen=-1;tab='Bingkai';zoomTo(1)})
- reveal()
-}
 function paperTools(){
- let row=document.createElement('div');row.className='paperBar'
- if(paperOf(state)){
- row.append(button('Edit tulisan',()=>{tab='Teks';controls();reveal()},'Teks','link'),button('PNG transparan',paperExport,'download','link'))
- }else{
- const jump=button('Scrapbook',jumpToPaper,null,'paperJump');jump.ariaLabel='Scrapbook';row.append(jump)
+ const row=document.createElement('div');row.className='paperBar quickZine'
+ for(const [label,index] of [['Scrapbook',17],['Pixel',19],['Musik',21]]){
+ const b=button(label,()=>{commit(()=>{page=index;chooseFrame(state,6*page);slot=chosen=-1;zoomTo(1)});reveal()},null,'link')
+ b.setAttribute('aria-pressed',page===index||page===index+1)
+ row.append(b)
  }
  $('layouts').parentElement.after(row)
+ if(paperOf(state)||zineOf(state)||state.music){
+ const edit=document.createElement('div');edit.className='paperBar'
+ edit.append(button(state.music?'Edit lagu':'Edit tulisan',()=>{tab='Teks';controls();panel.scrollTop=0;reveal()},'Teks','link'),button('PNG transparan',paperExport,'download','link'))
+ row.after(edit)
+ }
 }
 function paperExport(){
  const template={...clone(state),mode:0,layout:state.mode?0:state.layout,clip:null,photo:Array.from({length:6},blank),overlay:true}

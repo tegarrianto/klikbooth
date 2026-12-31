@@ -12,6 +12,17 @@ const sprites={
  pxMoon:['Bulan pixel','.....####.../...##yy#..../..#yyw#...../.#yyw#....../.#yyy#....../#yyyy#....../#yyyyy#....#/#yyyyyy####y#/.#yyyyyyyyy#./..#oyyyyyy#../...##oooo#.../.....####....'],
  pxPad:['Gamepad pixel','..########../.#bbbbbbbb#./#bb#bbbbbpb#/#b###bbbrbb#/#bb#bbbbbbb#/#bbb####bbb#/#bb#....#bb#/.##......##.']
 }
+Object.assign(sprites,{
+ pxNote:['Not musik pixel','........####/...#####ppp#/...#ppppppp#./...#pppp####/...#####..#../...#......#../...#......#../.###....###./#pp#...#pp#./#pp#...#pp#./.##.....##..'],
+ pxFish:['Ikan pixel','....####..../..##ooyo#..#/.#oyyyoyo##o#/#yy#yyyyooyo#/#yyyyyyoo##o#/.##ooooy#..#/...#####....'],
+ pxMail:['Surat pixel','############/#w#wwwwww#w#/#ww#wwww#ww#/#www#rr#www#/#ww#rrrr#ww#/#w#w#rr#w#w#/#wwww##wwww#/############'],
+ pxWing:['Sayap pixel','#..........#/#w#......#w#/#ww##..##ww#/#www####www#/.#wwwwwwww#./..#bbwwbb#../...##ww##.../.....##.....'],
+ pxGem:['Kristal pixel','..########../.#bwwbbwwb#./#bbwbbbbwbb#/############/.#bbbbbbbb#./..#bbbbbb#../...#bbwb#.../....#bb#..../.....##.....'],
+ pxUfo:['UFO pixel','....####..../...#wwbb#.../..#wbggbb#../.##########./#bybbppbbyb#/.##########./...#yyyy#.../..#yywwyy#..'],
+ pxKey:['Kunci pixel','..###......./.#yyy#....../#yw#yy######/#yyyyyyyyyy#/.#yyy##y#yy#/..###.###.##'],
+ pxSprout:['Tunas pixel','........####/####..##llg#/#llg##llgg#./.#llg#gg##../..###g##..../.....#g#..../.....#g#..../..########../.#oooooood#./############'],
+ pxCam:['Kamera pixel','...#####..../.###ppp####./#pppppppwwp#/#pp####pppp#/#p#wwbb#ppp#/#p#wbbb#ppp#/#pp####pppp#/.##########.']
+})
 const spriteColors={'#':'#402647',w:'#fffaf2',p:'#ffadc9',r:'#ff547f',d:'#c83f73',y:'#ffdf62',o:'#ffa64e',l:'#d8ffac',g:'#85d58b',b:'#a3baff'}
 function drawSprite(c,id){
  const rows=sprites[id][1].split('/'),width=Math.max(...rows.map(row=>row.length)),u=100/Math.max(width,rows.length)

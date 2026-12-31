@@ -53,10 +53,10 @@ function initPack(){
  const pack=$('pack')
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
- top.className='row';top.append(wrap.firstElementChild,button('Galeri · 102',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
+ top.className='row';top.append(wrap.firstElementChild,button('Galeri · 138',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
  if(state.mode){
  let row=$('layouts').parentElement;row.innerHTML='<div class="row"><h3>'+modes[state.mode]+'</h3><span class="meta">'+track().length+' gambar</span></div><p class="sub">Rekam 2 detik atau unggah 2–20 foto berurutan. Ketuk pratinjau untuk menjeda.</p>'
- row.firstChild.prepend(button("Galeri · 102",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
+ row.firstChild.prepend(button("Galeri · 138",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
  let hidden=document.createElement('div');hidden.id='layouts';hidden.hidden=true;row.append(hidden)
  }
 }
@@ -218,7 +218,7 @@ function fitDialog(){
  const faces=await detect(mini)
  for(let f of faces){
  const p=positionProp(f,id)
- layers.push({...p,x:clamp(cell.x+cell.w*p.x,1000,0),y:clamp((cell.y+cell.w*p.y)/g.height,1,0),w:clamp(Math.round(cell.w*p.w/10)*10,990,50)})
+ const vec=rotatePoint(p.x-.5,p.y-.5,cell.a);layers.push({...p,angle:(p.angle||0)+(cell.a||0),x:clamp(cell.x+cell.w*(vec.x+.5),1000,0),y:clamp((cell.y+cell.w*(vec.y+.5))/g.height,1,0),w:clamp(Math.round(cell.w*p.w/10)*10,990,50)})
  }
  }
  if(!result.isConnected||!modal.open)return
@@ -264,7 +264,7 @@ function cameraEffects(video,shoot){
  return {reflect:v=>{mirror=v;faces=[];overlay.getContext('2d').clearRect(0,0,560,560)},lock:()=>{sel.disabled=true},stamp}
 }
 
-const galleryOrder=[13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
+const galleryOrder=[17,18,19,20,21,22,13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
 function catalog(){
  let liked=new Set()
  try{liked=new Set(JSON.parse(localStorage.getItem('klikbooth-favorites')||'[]'))}catch{}
@@ -281,7 +281,7 @@ function catalog(){
  title.textContent=groups[j];grid.className='grid frameSet';group.append(title,grid)
  for(let i=j*6;i<j*6+6;i++){
  const frame=frames[i]
- if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]+(paperOf({frame:i})?' scrapbook twibbon kolase':'')).toLowerCase().includes(q))continue
+ if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]+(j>=17?' kolase '+(j>=21?' lagu lirik music '+(j===21?'scrapbook':'pixel'):''):'')+(paperOf({frame:i})?' scrapbook twibbon kolase':'')).toLowerCase().includes(q))continue
  n++
  let div=document.createElement('div');div.className='galleryTile'
  const thumb=tile(frame[0],i===state.frame,()=>{modal.close();commit(()=>{page=j;chooseFrame(state,i)});reveal()},div)

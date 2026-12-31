@@ -65,7 +65,7 @@ function sticker(c,id,x,y,w,angle=0){
  }
  c.restore()
 }
-function geometry(l,s={}){
+function baseGeometry(l,s={}){
  let [cols,rows]=layouts[l],width=1000,p=s.padding??(cols>1?46:58),gap=s.gap??(cols>1?26:40),side=(width-p*2-gap*(cols-1))/cols,foot=(cols>1?132:166)+(s.stamp?46:0)
  const paper=paperOf(s)
  if(paper){p=s.padding??103;side=(width-p*2-gap*(cols-1))/cols;foot=197+(s.stamp?46:0)}
