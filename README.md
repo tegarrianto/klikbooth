@@ -1,17 +1,22 @@
 <div align="center">
-  <img src="logo.svg" width="68" alt="Logo Klikbooth">
-  <h1>Klikbooth v3</h1>
+  <img src="logo.svg" width="68" alt="Logo Kedipita">
+  <h1>Kedipita</h1>
   <p>Studio foto, Live GIF dan Boomerang di browser HP dan desktop.</p>
-  <p><strong><a href="https://tegarrianto.github.io/klikbooth/">Buka Klikbooth</a></strong> · <a href="https://github.com/tegarrianto">@tegarrianto</a></p>
+  <p><strong><a href="https://tegarrianto.github.io/klikbooth/">Buka Kedipita</a></strong> · <a href="https://github.com/tegarrianto">@tegarrianto</a></p>
 </div>
+
+![Kedipita dengan bingkai Kedip Biru](kedipita-cover.png)
+
+Nama Kedipita memadukan kedip mata dan pita foto. Coba koleksi **Khas Kedipita** dengan enam bingkai baru, mulai dari Kedip Biru sampai Minggu Pagi. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
 ## Coba sesi pertamamu
 
 1. Pilih satu dari enam tata letak, mulai dari satu foto sampai enam foto.
 2. Buka kamera atau ambil foto dari galeri. Setel timer dan ikuti ide pose di layar.
-3. Ketuk satu foto untuk memotong, mengganti, memutar atau menukar posisinya.
+3. Ketuk dua foto untuk menukar urutannya sebelum masuk editor. Di editor, ketuk satu foto untuk memotong, mengganti, memutar atau menukar posisinya.
 4. Gunakan tab **Desain** untuk membuat bingkai sendiri. Simpan desain ke **Koleksi** jika ingin memakainya lagi.
-5. Unduh PNG atau JPG, cetak, atau bagikan hasil lewat aplikasi yang didukung perangkat.
+5. Buka **Draf** lalu pilih **Simpan draf baru** untuk melanjutkan sesi di lain waktu.
+6. Unduh PNG atau JPG dengan ukuran asli, Story 9:16, Feed 4:5, persegi, atau 4R. Tata letak tiga atau empat foto berderet menghasilkan dua strip dalam satu lembar 4R (1200 × 1800 piksel).
 
 ## Mode animasi
 
@@ -21,7 +26,7 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 72 bingkai dalam 12 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 78 bingkai dalam 13 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
 | Stiker | 164 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, empat gaya huruf, warna dan garis luar |
@@ -33,7 +38,7 @@ Di tab **Stiker**, pilih **Pasang otomatis di wajah**. Pilih satu foto atau semu
 
 ## Privasi dan penyimpanan
 
-Klikbooth memproses foto di perangkat menggunakan Canvas. Aplikasi tidak mengirim foto ke server. Unduh hasil sebelum menutup atau memuat ulang halaman. Koleksi desain dan daftar favorit tersimpan di browser yang sama. Deteksi wajah memakai posisi mata tanpa membuat profil identitas.
+Kedipita memproses foto di perangkat menggunakan Canvas. Aplikasi tidak mengirim foto ke server. Simpan perubahan secara manual sebelum menutup halaman. **Draf** menyimpan foto, rekaman dan pengaturan di IndexedDB. Draf hanya bisa dibuka dari profil browser yang sama di perangkat dan alamat situs yang sama. Pengguna lain di profil itu juga bisa membukanya. Penghapusan data situs ikut menghapus draf. Unduh hasil akhir untuk menyimpan salinan terpisah. Koleksi desain dan daftar favorit tersimpan di browser yang sama. Deteksi wajah memakai posisi mata tanpa membuat profil identitas.
 
 **Bagikan desain** membuat link yang memuat pengaturan, stiker dan teks. Siapa pun yang memiliki link bisa membaca teks tersebut dan memakai desain dengan foto sendiri. **Bagikan foto** mengirim gambar jadi lewat menu berbagi perangkat jika tersedia.
 
@@ -51,7 +56,7 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **art.js** menggambar bingkai dan aksesori.
 - **studio.js** mengatur desain, lapisan, koleksi dan link berbagi.
 - **style.css** mengatur tampilan responsif dan cetak.
-
+- **kedipita.js** menangani urutan foto, draf lokal, ilustrasi Kedip Biru, dan pilihan ukuran hasil.
 - **booth.js** mengelola pemutaran, efek wajah, galeri dan mode rekam.
 - **packs.js** mendefinisikan tema, bentuk dan ilustrasi.
 - **gif-worker.js** memproses animasi di Web Worker.
@@ -61,4 +66,4 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - [face-api.js 0.22.2](https://github.com/justadudewhohacks/face-api.js) dengan Tiny Face Detector dan Face Landmark 68 Tiny untuk penempatan aksesori. Lisensi MIT disertakan.
 - [gifenc 1.0.3](https://github.com/mattdesl/gifenc) untuk enkode GIF. Lisensi MIT disertakan.
 - [Twemoji 16.0.1](https://github.com/jdecked/twemoji/tree/v16.0.1) oleh Twitter, Inc. dan kontributor, berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ilustrasi dipilih, disesuaikan ukurannya dan diberi garis tepi.
-- DM Sans dan Caveat digunakan sesuai SIL Open Font License yang disertakan dalam repositori. Foto contoh dibuat dengan AI untuk demonstrasi.
+- Fredoka, DM Sans dan Caveat digunakan sesuai SIL Open Font License yang disertakan dalam repositori. Foto contoh dibuat dengan AI untuk demonstrasi.

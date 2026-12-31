@@ -154,3 +154,14 @@ function patternArt(c,pat,w,h,s){
  if(pat==='sunburst'){c.translate(w/2,h*.48);c.fillStyle='#fff';for(let i=0;i<25;i++){c.rotate(2*Math.PI/25);c.beginPath();c.moveTo(0,0);c.lineTo(h,0);c.lineTo(h,.13*h);c.fill()}}
  c.restore()
 }
+
+// Append without changing the indices saved by earlier releases.
+groups.push('Khas Kedipita')
+frames.push(
+ ['Kedip Biru','#a9d5ff','Kita lagi!','star,hearts,flower,planet','gingham','#bad9ff',0],
+ ['Sorbet','#ffb18b','manis banget','cherries,sun,orange,heart','sunburst','#ffd7b4',0,'arch'],
+ ['Rona','#fac9d7','dekat kamu','rose,candy,pinkBow,message','lace','#ffdfdf',2,'heart'],
+ ['Pukul Lima','#344985','17.00  •  JKT','moon,silverStar,cameraTag,cd','finder','#cb97b4',3],
+ ['Karcis','#ffdc75','SIMPAN TIKET INI','ticket,rec,labelStar,pixel','ruler','#fff1c1',3,'ticket'],
+ ['Minggu Pagi','#c9ebb6','jalan dulu','daisies,basket,berry,tea','gingham','#eaf9b4',0,'flower']
+)

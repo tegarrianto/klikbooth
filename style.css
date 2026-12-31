@@ -163,3 +163,48 @@ progress{width:100%;accent-color:var(--accent)}
 #searchFrame{height:44px;border-radius:10px;padding:0 12px;flex:1;min-width:0;background:#121216;border:1px solid #383841}
 @media(max-width:740px){#catalog .grid{grid-template-columns:repeat(3,1fr)}#catalog .tile{height:114px}#modal:has(#catalog){padding:15px}.heartButton{left:2px;bottom:25px}#catalog .thumb{font-size:12px}}
 @media(max-width:360px){#pack{max-width:49%;font-size:14px}.pages{gap:5px}#catalog .tile{height:92px}}
+@font-face{font-family:Fredoka;src:url(fredoka.woff2);font-weight:700;font-display:swap}
+:root{--bg:#0d1420;--box:#162234;--line:#2c3b50;--muted:#a9bbcf;--accent:#9ad1ff;--purple:#a4d5ff;--soft:#d5e3f1;--raised:#202f43;--outline:#364961;--ink:#122338}
+header{background:#101a29;border-color:#29364a}
+.brand{gap:7px}.brand img{width:46px}.wordmark{color:#f6fbff;font:700 33px/1 Fredoka,DM,sans-serif;letter-spacing:-1.7px;position:relative;bottom:2px}
+.credit{font-size:13px;color:#afbed3;margin:6px 0 0 8px}
+nav>button{color:#d7e3f1}nav{gap:10px}
+#stage{background-color:#121f30;background-image:radial-gradient(#304158 1px,transparent 1.1px),radial-gradient(ellipse at center,#223954,transparent 78%);background-size:20px 20px,100% 100%}
+#stage.full{background-color:#101b29}
+#timeline,#modes,.tools,#expand,#zoom,.pages button,.secondary,.layouts button,.tile,.choice,.sticker,select,.cameraStrip span{background-color:var(--raised);border-color:var(--outline);color:var(--soft)}
+select option,dialog{background:var(--box);border-color:var(--outline)}
+#tabs{background:#18273b}
+#tabs .active:after{background:var(--accent)}
+.thumb,.mode,p,#body p,.sub,#body p.sub{color:#c3d2e3}
+.thumb.selected .tile,.choice.selected,.layouts .selected,.autoFace,.cameraStrip .taking{color:var(--purple);background:#284665}
+.primary,.mode[aria-pressed=true],.tick{color:#0b263e}
+.primary{box-shadow:inset 0 1px 0 #ffffff44}
+.autoFace{border-color:#50749a}
+#pack{color:#f1f7ff}
+#panel input[type=text],#body input[type=text],#searchFrame,.picker input[type=search]{color:#f1f7ff;background:#101b29;border-color:var(--outline)}
+#panel input[type=range]{accent-color:var(--accent)}
+#toast{background:#e0efff;color:#10233c}
+#modal:has(#export){width:min(94%,464px)}
+#body:has(#export){gap:12px}
+#ratio{flex:1}#format{width:95px}#bgStyle{width:70%}
+#export{max-height:41svh}
+#resolution{text-align:center}
+#sortGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#sortGrid:has(:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+.swapTile{position:relative;overflow:hidden;border:2px solid transparent}
+.swapTile[aria-pressed=true]{border-color:#ffdb74}
+.swapTile canvas{width:100%;aspect-ratio:1;object-fit:cover}
+.swapTile span{position:absolute;bottom:8px;left:8px;color:#0c1c2a;background:#e6f4ff;border-radius:100%;width:28px;height:28px;display:grid;place-items:center;font-size:14px;font-weight:bold}
+.swapTile[aria-pressed=true] span{background:#ffdb74}
+#draftCount{color:#ffdb78}
+.draftList{display:grid;gap:8px}.draftItem{border-top:1px solid var(--outline);padding:10px 0}.draftItem strong{overflow-wrap:anywhere}.draftItem p{margin:4px 0;font-size:13px!important}.draftItem .row button{height:36px}
+.draftItem .dangerText{min-width:38px}
+.draftStatus{color:var(--muted);font-size:14px;line-height:1.5}
+#saveDraft{flex-shrink:0}
+@media(hover:hover){button:hover:not(:disabled){background-color:#304763;color:#fff}.primary:hover:not(:disabled),.mode[aria-pressed=true]:hover{background:#bedfff;color:#0e2234}.thumb:hover:not(:disabled){background:transparent}}
+@media(max-width:1000px){.bar nav{gap:3px}}
+@media(max-width:900px){.wordmark{font-size:26px}.brand img{width:38px}.brand{gap:4px}.bar nav{gap:0}.bar nav button:not(#save){width:36px;padding:0}.bar nav #save{margin-left:2px}.bar nav svg{width:19px}#modal:has(#export) #body{gap:10px}}
+@media(max-width:460px){.wordmark{font-size:23px;letter-spacing:-1.2px}.brand img{width:33px}.bar nav button:not(#save){width:33px}#save{font-size:14px;gap:5px;padding:0 9px}#save svg{display:none}.bar{width:95%}}
+@media(max-width:370px){.bar nav button:not(#save){width:30px}.wordmark{font-size:21px}.brand img{width:28px}.brand{gap:2px}#save{font-size:13px;padding:0 7px}}
+@media(max-width:333px){.bar nav button:not(#save){width:28px}.bar nav svg{width:17px}.wordmark{font-size:19px}}
+@media print{#export{max-height:94vh}}

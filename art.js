@@ -17,7 +17,7 @@ const frames=[
  ['Latte','#c59f87','coffee break','bear,heart,bear,heart','check'],
  ['Berry','#ff96a3','sweet moments','cherry,bow,heart,cherry','dots'],
  ['Lavender','#987ce3','good vibes','loop,star,smile,bolt','waves'],
- ['Noir','#19191b','KLIKBOOTH','','plain'],
+ ['Noir','#19191b','KEDIPITA','','plain'],
  ['Sunset','#ff9c63','golden hour','sun,cloud,heart,cloud','plain','#e385d5'],
  ['Aurora','#5944bc','after hours','moon,star,star,moon','star','#76f1cb'],
  ['Birthday','#ffafd6','Happy birthday!','crown,star,bow,heart','confetti','#ffe987'],
@@ -88,7 +88,9 @@ function backdrop(c,s,g){
 }
 function decorations(c,s,g){
  let {height:h,foot}=g,icons=frames[s.frame][3].split(','),b=h-foot
- if(!s.decor||!icons[0])return
+ if(!s.decor)return
+ if(s.frame===72){signatureArt(c,g);return}
+ if(!icons[0])return
  let points=[[83,82,148,-15],[924,86,146,12],[907,b-7,169,13],[104,b+22,178,-18]]
  icons.forEach((a,i)=>sticker(c,a,...points[i]))
  if(s.frame===24){

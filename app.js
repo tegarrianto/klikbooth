@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={
+ draft:'M3 6a2 2 0 0 1 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM9 13h6m-3-3v6',
  bookmark:'M6 3h12q1 0 1 1v17l-7-5-7 5V4q0-1 1-1Z',
  Desain:'M12 3a9 9 0 0 0 0 18c4 0-1-6 4-6h1c7 0 5-12-5-12ZM7 11v.1m3-4v.1m5 0v.1m3 4v.1',
  share:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -22,8 +23,8 @@ const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
 const fonts=['Caveat','DM','Georgia','monospace'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
-function startState(){let s=initial();chooseFrame(s,24);return s}
-let state=startState(),tab='Bingkai',page=4,chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],samples=[],messageTimer
+function startState(){let s=initial();chooseFrame(s,72);return s}
+let state=startState(),tab='Bingkai',page=12,chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],samples=[],messageTimer
 const clone=s=>({...s,photo:s.photo.map(p=>({...p})),items:s.items.map(p=>({...p}))})
 function record(){before.push(clone(state));if(before.length>24)before.shift();after=[];let reels=new Set([state.clip]);let used=new Set(state.photo.map(p=>p.img).filter(Boolean));for(let k=before.length-1;k>=0;k--){before[k].photo.forEach(p=>{if(p.img)used.add(p.img)});reels.add(before[k].clip);if(used.size>12||reels.size>3){before.splice(0,k+1);break}}}
 function commit(fn){record();fn();refresh()}
@@ -183,10 +184,10 @@ function tile(label,selected,fn,el,extra=''){
  let cv=canvas(180);btn.firstChild.prepend(cv);btn.onclick=fn;el.append(btn);return cv
 }
 function framesPanel(){
- panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / 12</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
+ panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / 13</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
  initPack()
  layouts.forEach((l,i)=>{let b=document.createElement('button');b.title=b.ariaLabel=l[2];b.innerHTML=layoutIcon(i);b.setAttribute('aria-pressed',i===state.layout);if(i===state.layout)b.className='selected';b.onclick=()=>commit(()=>{state.layout=i;zoomTo(1)});$('layouts').append(b)})
- $('prev').onclick=()=>{page=(page+11)%12;controls()};$('next').onclick=()=>{page=(page+1)%12;controls()}
+ $('prev').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+groups.length-1)%groups.length];controls()};$('next').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+1)%groups.length];controls()}
  for(let k=page*6;k<page*6+6;k++){
  let cv=tile(frames[k][0],k===state.frame,()=>commit(()=>chooseFrame(state,k)),$('frames'))
  let s=initial();chooseFrame(s,k);if(state.mode)s.layout=0;render(cv,s,230)
@@ -233,10 +234,10 @@ function editPhoto(){
 function dialog(title,html){$('title').textContent=title;$('body').innerHTML=html;modal.showModal()}
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
-$('help').onclick=()=>dialog('Cara pakai Klikbooth','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Foto contoh akan hilang saat kamu memasukkan foto sendiri.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Simpan template di Koleksi atau kirim link desain tanpa foto. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Foto diproses di perangkat ini dan sesi akan hilang saat halaman dimuat ulang.</p>')
+$('help').onclick=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Foto contoh akan hilang saat kamu memasukkan foto sendiri.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
 $('reset').onclick=()=>{
- dialog('Mulai ulang sesi?','<p>Semua foto dan perubahan di sesi ini akan dihapus. Unduh dulu kalau kamu ingin menyimpan hasilnya.</p><div class="row"><button class="secondary wide" id="cancel">Batal</button><button class="danger wide" id="confirm">Mulai ulang</button></div>')
- $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();state=startState();before=[];after=[];page=4;slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
+ dialog('Mulai ulang sesi?','<p>Semua perubahan di sesi ini akan dihapus. Draf tersimpan dan koleksi tetap ada. Unduh dulu kalau kamu ingin menyimpan hasilnya.</p><div class="row"><button class="secondary wide" id="cancel">Batal</button><button class="danger wide" id="confirm">Mulai ulang</button></div>')
+ $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Aksesori';findSticker='';state=startState();before=[];after=[];page=12;slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
 }
 let target=-1
 function pick(index=-1){target=index;$('file').multiple=index<0;$('file').click()}
@@ -266,7 +267,7 @@ async function uploadFiles(files,index){
  let url=URL.createObjectURL(file),img=new Image()
  try{img.src=url;await img.decode();pictures.push(state.mode?squareFrame(img,640,false):photoCanvas(img))}catch{failed++}finally{URL.revokeObjectURL(url)}
  }
- addImages(pictures,index)
+ if(!state.mode&&pictures.length>1&&index<0)reviewPhotos(pictures);else addImages(pictures,index)
  if(failed)notify('Ada foto yang tidak terbaca. Coba JPG atau PNG.')
  else if(files.length>max)notify('Hanya '+max+' foto pertama yang dimasukkan sesuai tata letak.')
 }
@@ -331,7 +332,7 @@ function camera(index=-1){
  counter.textContent='';counter.style.background='#ffffffcf';await wait(125);counter.style.background=''
  await wait(+delay.value?340:950);if(run!==sequence||!modal.open)return
  }
- stop();modal.close();addImages(results,index)
+ stop();if(index<0&&results.length>1)reviewPhotos(results);else{modal.close();addImages(results,index)}
  }catch(e){if(run===sequence)fail(e)}
  }
  start()
@@ -346,24 +347,7 @@ $('save').onclick=()=>{
  if($('repeat'))$('repeat').onclick=()=>{let available=state.photo.filter(p=>p.img),k=0;commit(()=>geom().cells.forEach((_,i)=>{if(!state.photo[i].img)state.photo[i]={...available[k++%available.length]}}));$('save').click()}
  return
  }}
- let width=[3,5].includes(state.layout)?2400:state.layout===0?1800:1440,cv=canvas(width)
- render(cv,state,width)
- dialog('Unduh foto','<img id="export" alt="Pratinjau hasil"><div class="row"><span>'+cv.width+' × '+cv.height+' px</span><select id="format" aria-label="Format unduhan" style="width:106px"><option>PNG</option><option>JPG</option></select></div>'+(!state.user?'<p>Pratinjau ini masih memakai foto contoh.</p>':'')+'<button id="download" class="primary" disabled>'+icon('download')+'Simpan ke perangkat</button>')
- const img=$('export'),btn=$('download'),fmt=$('format')
- const exportTools=extraExport(img)
- let url,version=0
- function encode(){
- let ticket=++version;btn.disabled=true;exportTools(null)
- cv.toBlob(blob=>{
- if(ticket!==version||!img.isConnected)return
- if(!blob){notify('Gagal menyimpan gambar. Coba format lain.');return}
- if(url)URL.revokeObjectURL(url)
- img.src=url=URL.createObjectURL(blob);btn.disabled=false;exportTools(blob)
- },fmt.value==='PNG'?'image/png':'image/jpeg',.96)
- }
- fmt.onchange=encode;encode()
- btn.onclick=()=>{let a=document.createElement('a');a.href=url;a.download='Klikbooth-'+Date.now()+'.'+fmt.value.toLowerCase();document.body.append(a);a.click();a.remove()}
- modal.addEventListener('close',()=>{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000)},{once:true})
+ exportPhoto()
 }
 document.addEventListener('keydown',e=>{
  if(modal.open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return

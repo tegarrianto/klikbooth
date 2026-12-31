@@ -126,7 +126,7 @@ function shareDesign(){
  dialog('Bagikan desain','<p>Link berisi desain, teks dan stiker. Foto kamu tetap di perangkat ini.</p><input type="text" readonly id="shareUrl" aria-label="Link desain"><button id="copyLink" class="primary">'+icon('copy')+'Salin link desain</button>')
  $('shareUrl').value=url;$('shareUrl').onclick=e=>e.target.select()
  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copyLink').textContent='Link disalin'}catch{$('shareUrl').select();$('copyLink').textContent='Pilih Salin di perangkatmu'}}
- if(navigator.share)$('body').append(button('Bagikan lewat aplikasi',async()=>{try{await navigator.share({title:'Desain Klikbooth',url})}catch{}},'share'))
+ if(navigator.share)$('body').append(button('Bagikan lewat aplikasi',async()=>{try{await navigator.share({title:'Desain Kedipita',url})}catch{}},'share'))
 }
 function listSaved(){
  try{let a=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(a)?a:[]}catch{return []}
@@ -159,11 +159,11 @@ $('library').onclick=library
 function extraExport(img){
  let row=document.createElement('div');row.className='row'
  let file
- const send=button('Bagikan foto',async()=>{try{await navigator.share({files:[file],title:'Klikbooth'})}catch(e){if(e.name!=='AbortError')send.textContent='Coba unduh foto'}},'share')
+ const send=button('Bagikan foto',async()=>{try{await navigator.share({files:[file],title:'Kedipita'})}catch(e){if(e.name!=='AbortError')send.textContent='Coba unduh foto'}},'share')
  const paper=button('Cetak',()=>window.print())
  row.append(paper,send);$('body').append(row)
  return blob=>{paper.disabled=!blob;send.hidden=true
- if(blob){file=new File([blob],blob.type==='image/png'?'Klikbooth.png':'Klikbooth.jpg',{type:blob.type})
+ if(blob){file=new File([blob],blob.type==='image/png'?'Kedipita.png':'Kedipita.jpg',{type:blob.type})
  send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}
  }
 }
