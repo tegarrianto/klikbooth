@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klikbooth — Studio foto oleh @tegarrianto</title>
+<meta name="description" content="Studio foto gratis di browser. Buat desain bingkai sendiri, ambil foto berurutan dan bagikan hasilnya.">
+<meta name="author" content="tegarrianto">
+<meta name="theme-color" content="#101013">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><img src="logo.svg" alt="">Klikbooth<a class="credit" href="https://github.com/tegarrianto/klikbooth" target="_blank" rel="noopener">by @tegarrianto</a></div>
+<nav><button id="library" aria-label="Koleksi desain" title="Koleksi desain"><i data-i="bookmark"></i><span>Koleksi</span></button><button id="help" aria-label="Panduan" title="Panduan"><i data-i="help"></i><span>Panduan</span></button><b></b>
+<button id="reset" aria-label="Mulai ulang" title="Mulai ulang"><i data-i="reset"></i><span>Mulai ulang</span></button>
+<button id="save" class="primary"><i data-i="download"></i>Unduh</button></nav>
+</div></header>
+<main>
+<section class="booth" aria-label="Studio foto">
+<div id="stage">
+<div id="viewport"><canvas id="print" aria-label="Pratinjau photobooth. Pilih foto atau stiker untuk mengedit."></canvas></div>
+<div class="tools"><button id="undo" title="Urungkan" aria-label="Urungkan"><i data-i="undo"></i></button><button id="redo" title="Ulangi" aria-label="Ulangi"><i data-i="redo"></i></button></div>
+<button id="expand" title="Layar penuh" aria-label="Layar penuh"><i data-i="expand"></i></button>
+<div id="zoom"><button id="less" aria-label="Perkecil"><i data-i="minus"></i></button><button id="percent" title="Sesuaikan ukuran">100%</button><button id="more" aria-label="Perbesar"><i data-i="plus"></i></button></div>
+</div>
+<div class="actions"><button class="primary" id="camera"><i data-i="camera"></i>Buka kamera</button>
+<button class="secondary" id="upload"><i data-i="image"></i>Unggah foto</button></div>
+</section>
+<aside><div id="tabs"></div><div id="panel"></div></aside>
+</main><footer><a href="https://github.com/tegarrianto/klikbooth" target="_blank" rel="noopener">Klikbooth oleh @tegarrianto</a><span>Foto diproses di perangkatmu</span></footer>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<dialog id="modal"><div class="dialogTop"><h2 id="title"></h2><button id="close" aria-label="Tutup"><i data-i="close"></i></button></div><div id="body"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="art.js"></script><script src="app.js"></script><script src="studio.js"></script>
+</body></html>

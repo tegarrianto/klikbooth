@@ -1,0 +1,166 @@
+const motifs={plain:'Polos',dots:'Polkadot',check:'Kotak',heart:'Hati',star:'Bintang',film:'Film',lines:'Garis',waves:'Ombak',cloud:'Awan',cherry:'Ceri',confetti:'Konfeti',stitch:'Jahitan',bubble:'Gelembung',retro:'Retro'}
+const collectionKey='klikbooth.designs.v2'
+const button=(label,action,symbol,cls='choice wide')=>{
+ const b=document.createElement('button');b.className=cls;b.type='button'
+ if(symbol)b.innerHTML=icon(symbol)
+ b.append(document.createTextNode(label));b.onclick=action;return b
+}
+function designPanel(){
+ panel.innerHTML='<div class="row"><h3>Desain bingkai</h3><button class="link" id="shuffle">'+icon('shuffle')+'Acak</button></div><div class="row" id="studioActions"></div><div class="row"><label for="pattern">Motif</label><select id="pattern"></select></div><div class="row"><label class="row">Warna dasar<input type="color" id="base"></label><label class="row"><input type="checkbox" id="gradient">Gradasi</label><input type="color" id="end" aria-label="Warna gradasi"></div>'
+ $('studioActions').append(button('Dari nol',()=>commit(()=>{
+  let s=initial();Object.assign(s,{photo:state.photo,user:state.user,layout:state.layout});chooseFrame(s,8);s.text='';s.custom=true;page=1;state=s;chosen=-1
+ }), 'plus'),button('Simpan',saveDesign,'bookmark','primary small wide'),button('Bagikan',shareDesign,'share'))
+ $('shuffle').onclick=()=>commit(()=>{
+  let k=(state.frame+1+Math.floor(Math.random()*(frames.length-1)))%frames.length
+  chooseFrame(state,k);page=Math.floor(k/6)
+ })
+ for(let [k,label] of Object.entries(motifs))$('pattern').add(new Option(label,k))
+ $('pattern').value=state.pattern||frames[state.frame][4]||'plain'
+ $('pattern').onchange=e=>commit(()=>state.pattern=e.target.value)
+ $('gradient').checked=!!state.end;$('end').disabled=!state.end
+ $('gradient').onchange=e=>commit(()=>state.end=e.target.checked?'#ffafca':'')
+ colorField('base',state,'color');colorField('end',state,'end')
+ slider('Lebar tepi',geom().p,0,130,'',v=>{state.padding=v;fit()})
+ if(count()>1)slider('Jarak foto',state.gap??(layouts[state.layout][0]===2?26:40),0,90,'',v=>{state.gap=v;fit()})
+ slider('Lengkungan sudut',state.radius??([2,8,11,17].includes(state.frame)?0:10),0,220,'',v=>state.radius=v)
+ if(frames[state.frame][3])toggle('Hiasan bawaan',state.decor,v=>state.decor=v)
+ toggle('Tanggal hari ini',!!state.stamp,v=>state.stamp=v?dateStamp():'')
+ panel.append(button('Buka koleksi desain',library,'bookmark'))
+}
+function colorField(id,obj,key){
+ let el=$(id),started=false;el.value=obj[key]||'#ffafca'
+ el.oninput=()=>{if(!started)record();started=true;obj[key]=el.value;draw()}
+ el.onchange=()=>{if(!started)record();obj[key]=el.value;started=false;draw()}
+}
+function dateStamp(){return new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}
+function toggle(label,checked,action){
+ let row=document.createElement('label');row.className='row';row.textContent=label
+ let el=document.createElement('input');el.type='checkbox';el.checked=checked;el.onchange=()=>commit(()=>action(el.checked))
+ row.append(el);panel.append(row)
+}
+function labelHeight(p){return p.id==='label'?Math.max(38,Math.min(p.w*.51,1.9*p.w/Math.max(1,p.value.length))):p.w}
+function hitObject(p,dx,dy){
+ let a=p.angle*Math.PI/180,x=dx*Math.cos(a)+dy*Math.sin(a),y=dy*Math.cos(a)-dx*Math.sin(a)
+ return Math.abs(x)<p.w*.54&&Math.abs(y)<labelHeight(p)*.6
+}
+function paintLabel(c,p,y){
+ c.save();c.translate(p.x,y);c.rotate(p.angle*Math.PI/180)
+ let size=labelHeight(p)*.9;c.font='700 '+size+'px '+fonts[p.font];c.textAlign='center';c.textBaseline='middle'
+ c.fillStyle=p.color;c.lineWidth=size*.08;c.lineJoin='round'
+ if(p.outline){c.strokeStyle=contrast(p.color);c.strokeText(p.value,0,0,p.w)}
+ c.fillText(p.value,0,0,p.w);c.restore()
+}
+function room(){if(state.items.length<32)return true;notify('Maksimal 32 stiker dan teks per desain.');return false}
+function freeLabelButton(){
+ panel.append(button('Tambah teks bebas',()=>{
+  if(!room())return
+  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:0,x:500,y:.45,w:380,angle:-8})-1})
+  $('labelText').focus();$('labelText').select()
+ },'plus'))
+}
+function layerTools(p){
+ if(p.id==='label'){
+ panel.insertAdjacentHTML('beforeend','<input type="text" id="labelText" maxlength="36" aria-label="Teks bebas" placeholder="Tulis di sini"><div class="row"><select id="layerFont" aria-label="Jenis huruf teks bebas"><option>Tulisan tangan</option><option>Modern</option><option>Klasik</option><option>Mesin tik</option></select><input type="color" id="layerInk" aria-label="Warna teks bebas"></div>')
+ let el=$('labelText');el.value=p.value;let typing=false
+ el.oninput=()=>{if(!typing)record();typing=true;p.value=el.value;draw()};el.onblur=()=>typing=false
+ $('layerFont').selectedIndex=p.font;$('layerFont').onchange=e=>commit(()=>p.font=e.target.selectedIndex)
+ colorField('layerInk',p,'color');toggle('Garis luar',p.outline,v=>p.outline=v)
+ }
+ let row=document.createElement('div');row.className='row'
+ row.append(button('Gandakan',()=>{if(room())commit(()=>{chosen=state.items.push({...p,x:p.x>850?p.x-70:p.x+70,y:p.y>.8?p.y-.06:p.y+.06})-1})},'copy'))
+ if(state.items.length>1){
+ const atTop=chosen===state.items.length-1
+ row.append(button(atTop?'Ke belakang':'Ke depan',()=>commit(()=>{state.items.splice(chosen,1);if(atTop){state.items.unshift(p);chosen=0}else chosen=state.items.push(p)-1})))
+ }
+ panel.append(row)
+}
+function swapPanel(){
+ if(count()<2)return
+ const select=document.createElement('select');select.ariaLabel='Tukar posisi foto'
+ select.add(new Option('Tukar posisi dengan…',''))
+ for(let i=0;i<count();i++)if(i!==slot)select.add(new Option('Foto '+(i+1),i))
+ select.onchange=()=>{if(select.value!=='')commit(()=>{let j=+select.value;[state.photo[slot],state.photo[j]]=[state.photo[j],state.photo[slot]];slot=j})}
+ panel.append(select)
+}
+// Project designs deliberately omit image buffers, camera metadata and crop history.
+function designData(s){
+ let {layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
+ return {layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
+}
+function parseDesign(d){
+ if(!d||!Number.isInteger(d.frame)||!frames[d.frame]||!Array.isArray(d.items)||d.items.length>32)throw Error()
+ const n=(x,lo,hi,def=lo)=>Number.isFinite(x)?clamp(Math.round(x),hi,lo):def
+ const hex=(x,def='')=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x)?x:def
+ const text=(x,limit)=>typeof x==='string'?x.slice(0,limit):''
+ const s=initial();chooseFrame(s,d.frame)
+ Object.assign(s,{layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,3),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
+ s.items=d.items.map(p=>{
+  if(typeof p.id!=='string'||(p.id!=='label'&&!Object.hasOwn(stickers,p.id)))throw Error()
+  const out={id:p.id,x:n(p.x,0,1000),y:Number.isFinite(p.y)?clamp(p.y,1,0):.5,w:n(p.w,50,990),angle:n(p.angle,-180,180,0)}
+  if(p.id==='label')Object.assign(out,{value:text(p.value,36),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,3)})
+  return out
+ })
+ return s
+}
+function applyDesign(s){
+ state={...s,photo:state.photo,user:state.user};page=Math.floor(state.frame/6);chosen=slot=-1;tab='Desain';zoomTo(1)
+}
+function clearLink(){if(location.hash.startsWith('#d='))history.replaceState(null,'',location.pathname+location.search)}
+function openLinkedDesign(){
+ if(!location.hash.startsWith('#d='))return
+ try{
+ let encoded=location.hash.slice(3);if(encoded.length>26000)throw Error()
+ let bytes=Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),a=>a.charCodeAt(0))
+ let s=parseDesign(JSON.parse(new TextDecoder().decode(bytes)))
+ record();applyDesign(s);notify('Desain dibuka. Tambahkan foto kamu sendiri.')
+ }catch{notify('Link desain tidak valid.')}finally{clearLink()}
+}
+window.addEventListener('hashchange',()=>{openLinkedDesign();refresh()})
+function shareDesign(){
+ let bytes=new TextEncoder().encode(JSON.stringify(designData(state)))
+ let code=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_')
+ const url=location.origin+location.pathname+'#d='+code
+ dialog('Bagikan desain','<p>Link berisi desain, teks dan stiker. Foto kamu tetap di perangkat ini.</p><input type="text" readonly id="shareUrl" aria-label="Link desain"><button id="copyLink" class="primary">'+icon('copy')+'Salin link desain</button>')
+ $('shareUrl').value=url;$('shareUrl').onclick=e=>e.target.select()
+ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copyLink').textContent='Link disalin'}catch{$('shareUrl').select();$('copyLink').textContent='Pilih Salin di perangkatmu'}}
+ if(navigator.share)$('body').append(button('Bagikan lewat aplikasi',async()=>{try{await navigator.share({title:'Desain Klikbooth',url})}catch{}},'share'))
+}
+function listSaved(){
+ try{let a=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(a)?a:[]}catch{return []}
+}
+function saveDesign(){
+ dialog('Simpan desain','<p>Template tersimpan di browser ini tanpa foto. Kamu bisa menggunakannya lagi lewat Koleksi.</p><input id="designName" type="text" maxlength="44" aria-label="Nama desain"><button class="primary" id="storeDesign">'+icon('bookmark')+'Simpan ke koleksi</button>')
+ let name=$('designName');name.value=state.text.trim()||frames[state.frame][0];name.focus();name.select()
+ $('storeDesign').onclick=()=>{
+ let items=listSaved()
+ if(!name.value.trim()){name.focus();return}
+ items.unshift({name:name.value.trim(),data:designData(state)})
+ try{localStorage.setItem(collectionKey,JSON.stringify(items));modal.close();notify('Desain tersimpan di Koleksi.')}catch{$('body').querySelector('p').textContent='Penyimpanan browser tidak tersedia. Bagikan link untuk menyimpan desain.'}
+ }
+ name.onkeydown=e=>{if(e.key==='Enter')$('storeDesign').click()}
+}
+function library(){
+ let all=listSaved()
+ dialog('Koleksi desain','<div class="row" id="libBtns"></div><p>'+(all.length?'Pilih desain untuk menerapkannya ke fotomu.':'Koleksi masih kosong. Simpan desain favoritmu di browser ini untuk dipakai lagi.')+'</p>')
+ $('libBtns').append(button('Simpan desain',saveDesign,'bookmark','primary wide small'),button('Bagikan desain',shareDesign,'share'))
+ all.forEach((entry,i)=>{
+ let s;try{s=parseDesign(entry.data)}catch{return}
+ let row=document.createElement('div');row.className='row savedRow'
+ let use=button(String(entry.name),()=>{commit(()=>applyDesign(s));modal.close();reveal()},null,'savedUse')
+ let cv=canvas(150);render(cv,s,150);use.prepend(cv)
+ let del=button('',()=>{dialog('Hapus desain ini?','<p id="delName"></p><div class="row" id="deleteActions"></div>');$('delName').textContent=entry.name;$('deleteActions').append(button('Batal',library),button('Hapus',()=>{all.splice(i,1);localStorage.setItem(collectionKey,JSON.stringify(all));library()},null,'danger wide'))},'trash','dangerText small')
+ del.ariaLabel='Hapus '+entry.name;row.append(use,del);$('body').append(row)
+ })
+}
+$('library').onclick=library
+function extraExport(img){
+ let row=document.createElement('div');row.className='row'
+ let file
+ const send=button('Bagikan foto',async()=>{try{await navigator.share({files:[file],title:'Klikbooth'})}catch(e){if(e.name!=='AbortError')send.textContent='Coba unduh foto'}},'share')
+ const paper=button('Cetak',()=>window.print())
+ row.append(paper,send);$('body').append(row)
+ return blob=>{paper.disabled=!blob;send.hidden=true
+ if(blob){file=new File([blob],blob.type==='image/png'?'Klikbooth.png':'Klikbooth.jpg',{type:blob.type})
+ send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}
+ }
+}
