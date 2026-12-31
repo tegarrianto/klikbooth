@@ -9,7 +9,18 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
-## Kedipita v10 · Huruf majalah
+## Kedipita v11 · Preview per desain
+
+Pilih **Desain → Bagikan** atau **Koleksi → Bagikan desain** untuk melihat kartu 1200 × 630. Ketuk **Buat link dengan preview** untuk menyimpan salinan publik judul, gaya huruf, susunan foto, stiker, kartu musik, dan bingkai. Bagikan link yang muncul. Penerima dapat menekan **Pakai desain ini** untuk membukanya di editor dengan foto sendiri. Perubahan berikutnya tidak mengubah link yang sudah dibuat.
+
+- Gambar kartu dirender ulang dari template kosong. Foto, potongan foto, dan rekaman kamera tetap di perangkat.
+- Siapa pun yang punya link dapat melihat dan menyalin desain beserta teksnya. Gunakan **Kelola link** di browser asal untuk menonaktifkan link. Menghapus data browser juga menghapus akses pengelolaan, tetapi tidak menghapus link publik. Salinan atau cache milik aplikasi chat dapat bertahan sesudah link dinonaktifkan.
+- **Link tanpa preview khusus** menyimpan data template di bagian akhir URL, seperti versi sebelumnya. Pilihan ini juga bisa dipakai saat offline. **Unduh kartu** menghasilkan file JPEG tanpa mengunggah desain.
+- **Salin link aplikasi** tetap memakai sampul Kedipita. Untuk menampilkan kartu unik, gunakan link desain baru. Kemunculan dan pemotongan gambar bergantung pada aplikasi penerima.
+
+Editor berjalan di GitHub Pages. Layanan preview menggunakan Worker terpisah dengan penyimpanan R2 bernama `BUCKET`. Kode server ada di `preview-worker.mjs` dan kode klien di `share.js`. Server menampilkan Open Graph, Twitter Card, dan gambar JPEG langsung tanpa menjalankan JavaScript di perangkat penerima. Link tidak masuk daftar publik.
+
+## Huruf majalah
 
 [Coba editor Majalah](https://tegarrianto.github.io/klikbooth/?koleksi=kolase&gaya=majalah) atau buka **Teks → Majalah** untuk judul bingkai maupun teks bebas.
 

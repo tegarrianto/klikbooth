@@ -390,10 +390,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Delete'||e.key==='Backspace')removeSticker()
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 })
+let studioAssets
 async function init(){
  await Promise.allSettled([preloadIcons(),...fonts.map(f=>document.fonts.load('700 64px '+f))])
 }
 window.addEventListener('DOMContentLoaded',()=>{if(!location.hash&&new URLSearchParams(location.search).get('gaya')==='majalah'){
  tab='Teks';state.letter=4;state.custom=true;state.cutout=false;state.pieces=makeStrip(glyphs(state.text))
  }
- openLinkedDesign();refresh();init().then(()=>{draw();refreshSamples();if(tab==='Bingkai'&&slot<0)controls()})})
+ openLinkedDesign();refresh();studioAssets=init();studioAssets.then(()=>{draw();refreshSamples();if(tab==='Bingkai'&&slot<0)controls()})})

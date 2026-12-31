@@ -129,16 +129,6 @@ function openLinkedDesign(){
  }catch{notify('Link desain tidak valid.')}finally{clearLink()}
 }
 window.addEventListener('hashchange',()=>{openLinkedDesign();refresh()})
-function shareDesign(){
- let bytes=new TextEncoder().encode(JSON.stringify(designData(state)))
- let code=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_')
- if(code.length>65536)return notify('Terlalu banyak elemen untuk link. Simpan ke koleksi dulu.')
- const url=location.origin+location.pathname+'?v=10#d='+code
- dialog('Bagikan desain','<p>Link berisi desain, teks dan stiker. Foto kamu tetap di perangkat ini.</p><input type="text" readonly id="shareUrl" aria-label="Link desain"><button id="copyLink" class="primary">'+icon('copy')+'Salin link desain</button>')
- $('shareUrl').value=url;$('shareUrl').onclick=e=>e.target.select()
- $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copyLink').textContent='Link disalin'}catch{$('shareUrl').select();$('copyLink').textContent='Pilih Salin di perangkatmu'}}
- if(navigator.share)$('body').append(button('Bagikan lewat aplikasi',async()=>{try{await navigator.share({title:'Desain Kedipita',url})}catch{}},'share'))
-}
 function listSaved(){
  try{let a=JSON.parse(localStorage.getItem(collectionKey)||'[]');return Array.isArray(a)?a:[]}catch{return []}
 }

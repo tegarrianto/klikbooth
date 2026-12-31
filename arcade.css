@@ -169,3 +169,19 @@ main{gap:21px}.lives{display:flex;margin-left:5px}
 #sendApp .choice{flex:1 0 auto}
 footer button{color:var(--soft);font:600 14px DM;padding:8px 5px}
 @media(display-mode:standalone){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
+
+/* Public template cards */
+#modal:has(.shareBox){width:min(94%,536px);max-height:92svh}
+.shareBox,.cardLinks,.cardList{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+.cardView{background:#211b39;color:#ffe6f2;display:grid;place-items:center;aspect-ratio:1200/630;border-radius:10px;overflow:hidden;min-width:0}
+.cardView canvas,.shareCard{display:block;width:100%;height:auto;border-radius:10px}
+#body .shareBox p{font-size:15px;line-height:1.5;margin:0}
+.cardStatus{color:#fadd98;font-size:14px}
+.cardStatus:empty,.cardLinks:empty{display:none}
+.cardLinks button{min-height:46px;white-space:normal}
+.cardOptions{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.cardOptions .link{font:700 14px DM;padding:6px 0;min-height:36px}
+.cardList .publicItem{border-radius:8px;background:#382d55;color:#ffebf5;display:flex;gap:12px;min-height:68px;overflow-wrap:anywhere;justify-content:flex-start;padding:7px 10px;text-align:left}
+.publicItem img{width:96px;border-radius:5px}
+#closeCard{gap:10px}
+@media(max-width:410px){#modal:has(.shareBox){padding:16px}.shareBox,.cardLinks{gap:10px}}
