@@ -5,9 +5,9 @@
   <p><strong><a href="https://tegarrianto.github.io/klikbooth/">Buka Kedipita</a></strong> · <a href="https://github.com/tegarrianto">@tegarrianto</a></p>
 </div>
 
-![Kedipita dengan bingkai Kedip Biru](kedipita-cover.png)
+![Langit senja Kedipita Pixel Arcade](kedipita-pixel.png)
 
-Nama Kedipita memadukan kedip mata dan pita foto. Coba koleksi **Khas Kedipita** dengan enam bingkai baru, mulai dari Kedip Biru sampai Minggu Pagi. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
+Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
 ## Coba sesi pertamamu
 
@@ -26,10 +26,10 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 78 bingkai dalam 13 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 84 bingkai dalam 14 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
-| Stiker | 164 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
-| Teks | Judul bingkai, teks bebas, empat gaya huruf, warna dan garis luar |
+| Stiker | 176 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
+| Teks | Judul bingkai, teks bebas, 20 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 
 ## Aksesori otomatis
@@ -55,7 +55,9 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **app.js** menangani kamera, input foto, editor dan ekspor.
 - **art.js** menggambar bingkai dan aksesori.
 - **studio.js** mengatur desain, lapisan, koleksi dan link berbagi.
-- **style.css** mengatur tampilan responsif dan cetak.
+- **style.css** dan **arcade.css** mengatur tampilan responsif dan cetak.
+- **pixel.js** mengatur stiker pixel, slot kosong, dan pilihan font.
+- **world.js** menggambar lanskap pixel di luar kanvas foto.
 - **kedipita.js** menangani urutan foto, draf lokal, ilustrasi Kedip Biru, dan pilihan ukuran hasil.
 - **booth.js** mengelola pemutaran, efek wajah, galeri dan mode rekam.
 - **packs.js** mendefinisikan tema, bentuk dan ilustrasi.
@@ -66,4 +68,4 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - [face-api.js 0.22.2](https://github.com/justadudewhohacks/face-api.js) dengan Tiny Face Detector dan Face Landmark 68 Tiny untuk penempatan aksesori. Lisensi MIT disertakan.
 - [gifenc 1.0.3](https://github.com/mattdesl/gifenc) untuk enkode GIF. Lisensi MIT disertakan.
 - [Twemoji 16.0.1](https://github.com/jdecked/twemoji/tree/v16.0.1) oleh Twitter, Inc. dan kontributor, berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ilustrasi dipilih, disesuaikan ukurannya dan diberi garis tepi.
-- Fredoka, DM Sans dan Caveat digunakan sesuai SIL Open Font License yang disertakan dalam repositori. Foto contoh dibuat dengan AI untuk demonstrasi.
+- Fredoka, DM Sans dan Caveat digunakan sesuai SIL Open Font License yang disertakan dalam repositori. Font tambahan disimpan dalam type.css dengan [lisensi masing-masing](font-licenses.txt).

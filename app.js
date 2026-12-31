@@ -20,11 +20,11 @@ const paths={
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('i').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
-const fonts=['Caveat','DM','Georgia','monospace'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
+const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
-function startState(){let s=initial();chooseFrame(s,72);return s}
-let state=startState(),tab='Bingkai',page=12,chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],samples=[],messageTimer
+function startState(){let s=initial();chooseFrame(s,78);return s}
+let state=startState(),tab='Bingkai',page=13,chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],messageTimer
 const clone=s=>({...s,photo:s.photo.map(p=>({...p})),items:s.items.map(p=>({...p}))})
 function record(){before.push(clone(state));if(before.length>24)before.shift();after=[];let reels=new Set([state.clip]);let used=new Set(state.photo.map(p=>p.img).filter(Boolean));for(let k=before.length-1;k>=0;k--){before[k].photo.forEach(p=>{if(p.img)used.add(p.img)});reels.add(before[k].clip);if(used.size>12||reels.size>3){before.splice(0,k+1);break}}}
 function commit(fn){record();fn();refresh()}
@@ -35,7 +35,7 @@ function notify(message){$('toast').textContent=message;$('toast').className='sh
 function canvas(w,h=w){const el=document.createElement('canvas');el.width=w;el.height=h;return el}
 const geom=()=>geometry(state.mode?0:state.layout,state)
 const count=()=>geometry(state.layout,state).cells.length
-const src=(s,i)=>s.user?s.photo[i].img:samples[i%4]
+const src=(s,i)=>s.photo[i]?.img
 let filtered=new WeakMap()
 const reduced=new WeakMap()
 function previewImage(im){
@@ -66,14 +66,14 @@ function processPhoto(img,f,l,beauty=0){
  }
  c.putImageData(pix,0,0);filtered.set(img,{key,el});return el
 }
-function paintCell(c,img,p,{x,y,w},radius,shape){
+function paintCell(c,img,p,{x,y,w},radius,shape,mini=false){
  c.save();cellPath(c,x,y,w,radius,shape)
  if(img){
  let a=p.rot%180!==0,scale=Math.max(w/img.width,w/img.height)*p.z
  let h=img.height*scale,b=img.width*scale
  let dx=((a?h:b)-w)*.5*p.x,dy=((a?b:h)-w)*.5*p.y
  c.translate(x+w/2+dx,y+w/2+dy);c.scale(p.flip?-1:1,1);c.rotate(p.rot*Math.PI/180);c.drawImage(img,-b/2,-h/2,b,h)
- }else{c.fillStyle='#ffffff80';c.fillRect(x,y,w,w);c.fillStyle='#302641a0';c.textAlign='center';c.textBaseline='middle';c.font='bold '+w*.17+'px DM';c.fillText('+',x+w/2,y+w/2)}
+ }else emptyCell(c,x,y,w,mini)
  c.restore()
 }
 function render(el,s,width,editing=false){
@@ -81,17 +81,17 @@ function render(el,s,width,editing=false){
  if(el.width!==width||el.height!==h){el.width=width;el.height=h}
  let c=el.getContext('2d');c.setTransform(width/1000,0,0,h/g.height,0,0);c.imageSmoothingQuality='high'
  backdrop(c,s,g)
- g.cells.forEach((cell,i)=>{let im=src(s,i);if(editing&&(s.filter||s.beauty||s.light))im=previewImage(im);paintCell(c,im&&processPhoto(im,s.filter,s.light,s.beauty),s.photo[i],cell,s.radius??([2,8,11,17].includes(s.frame)?0:10),s.shape)})
+ g.cells.forEach((cell,i)=>{let im=src(s,i);if(editing&&(s.filter||s.beauty||s.light))im=previewImage(im);paintCell(c,im&&processPhoto(im,s.filter,s.light,s.beauty),s.photo[i],cell,s.radius??([2,8,11,17].includes(s.frame)?0:10),s.shape,!editing)})
  decorations(c,s,g)
  c.fillStyle=s.ink||contrast(s.end||s.color);c.textAlign='center';c.textBaseline='middle';c.font='700 '+s.size+'px '+fonts[s.font]
- c.fillText(s.text,500,g.height-g.foot*.51-(s.stamp?22:0),s.decor&&[0,24].includes(s.frame)?450:650)
+ c.fillText(s.text,500,g.height-g.foot*.51-(s.stamp?22:0),s.decor&&[0,24].includes(s.frame)?450:s.frame>=78&&s.decor?536:650)
  if(s.stamp){c.font='700 30px DM';c.fillText(s.stamp,500,g.height-32,570)}
  s.items.forEach((p,i)=>{let y=p.y*g.height;if(p.id==='label')paintLabel(c,p,y);else sticker(c,p.id,p.x,y,p.w,p.angle);if(editing&&chosen===i){c.save();c.translate(p.x,y);c.rotate(p.angle*Math.PI/180);c.lineWidth=5;c.strokeStyle='white';c.setLineDash([12,7]);let fh=labelHeight(p);c.strokeRect(-p.w/2,-fh/2,p.w,fh);c.restore()}})
  if(editing&&slot>=0){let {x,y,w}=g.cells[slot];c.lineWidth=6;c.strokeStyle='white';c.setLineDash([16,9]);c.strokeRect(x+3,y+3,w-6,w-6);c.setLineDash([])}
 }
 function fit(){
  let {width:w,height:h}=view.getBoundingClientRect(),mobile=innerWidth<=900,ratio=geom().height/1000
- let size=Math.min(w-(mobile?28:72),(h-(mobile?107:162))/ratio)*zoom
+ let size=Math.min(w*(mobile ? .82 : .74),w-(mobile?52:108),(h-(mobile?130:192))/ratio)*zoom
  let maxX=Math.max(0,(size-w)/2+10),maxY=Math.max(0,(size*ratio-h)/2+60)
  pan.x=Math.min(maxX,Math.max(-maxX,pan.x));pan.y=Math.min(maxY,Math.max(-maxY,pan.y))
  print.style.width=size+'px';print.style.height=size*ratio+'px';print.style.transform='translate('+pan.x+'px,'+(pan.y+(mobile?1:0))+'px)'
@@ -136,7 +136,7 @@ view.onpointerup=e=>{
  if(d.moved){controls();return}
  chosen=d.i;slot=-1
  if(chosen>=0)tab='Stiker'
- else if(state.mode&&d.k>=0){playPause();return}
+ else if(state.mode&&d.k>=0){if(!track().length){pick();return}playPause();return}
  else if(d.k>=0){if(!src(state,d.k)){pick(d.k);return}slot=d.k}
  else if(d.x>0&&d.x<1000&&d.y>geom().height-geom().foot&&d.y<geom().height)tab='Teks'
  refresh();reveal()
@@ -176,7 +176,7 @@ function layoutIcon(i){
 }
 function chooseFrame(s,k){
  s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true
- if(!s.custom){s.text=frames[k][2];s.font=frames[k][6]??([2,11,17].includes(k)?3:0);s.size=s.font?66:92;s.ink=''}
+ if(!s.custom){s.text=frames[k][2];s.font=frames[k][6]??([2,11,17].includes(k)?3:0);s.size=k>=78?84:s.font?66:92;s.ink=''}
 }
 function tile(label,selected,fn,el,extra=''){
  let btn=document.createElement('button');btn.className='thumb '+extra+(selected?' selected':'');btn.setAttribute('aria-pressed',selected)
@@ -184,7 +184,7 @@ function tile(label,selected,fn,el,extra=''){
  let cv=canvas(180);btn.firstChild.prepend(cv);btn.onclick=fn;el.append(btn);return cv
 }
 function framesPanel(){
- panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / 13</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
+ panel.innerHTML='<div class="block"><h3>Tata letak</h3><div class="layouts" id="layouts"></div></div><div class="block"><div class="row"><select class="pack" id="pack" aria-label="Koleksi bingkai"></select><div class="pages"><span>'+(galleryOrder.indexOf(page)+1)+' / 14</span><button id="prev" aria-label="Bingkai sebelumnya">'+icon('left')+'</button><button id="next" aria-label="Bingkai berikutnya">'+icon('right')+'</button></div></div><div class="grid" id="frames"></div></div><div class="block bottom" id="colors"><h3>Warna bingkai</h3></div>'
  initPack()
  layouts.forEach((l,i)=>{let b=document.createElement('button');b.title=b.ariaLabel=l[2];b.innerHTML=layoutIcon(i);b.setAttribute('aria-pressed',i===state.layout);if(i===state.layout)b.className='selected';b.onclick=()=>commit(()=>{state.layout=i;zoomTo(1)});$('layouts').append(b)})
  $('prev').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+groups.length-1)%groups.length];controls()};$('next').onclick=()=>{page=galleryOrder[(galleryOrder.indexOf(page)+1)%groups.length];controls()}
@@ -195,15 +195,15 @@ function framesPanel(){
  colors(state.color,v=>state.color=v)
 }
 function textPanel(){
- panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf</h3><select id="font" aria-label="Jenis huruf">'+['Tulisan tangan','Modern','Klasik','Mesin tik'].map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
+ panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf · 20</h3><div id="fontBox"></div></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
  $('caption').value=state.text;let typing=false;$('caption').oninput=e=>{if(!typing)record();typing=true;state.custom=true;state.text=e.target.value;draw()};$('caption').onblur=()=>typing=false
- $('font').value=state.font;$('font').onchange=e=>commit(()=>{state.font=+e.target.value;state.custom=true})
+ fontGrid($('fontBox'),state.font,i=>commit(()=>{state.font=i;state.custom=true}))
  colors(state.ink||contrast(state.end||state.color),v=>{state.ink=v;state.custom=true})
  slider('Ukuran teks',state.size,30,115,'',v=>{state.size=v;state.custom=true})
  let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:''})});panel.append(b);freeLabelButton()
 }
 function stickerPanel(){
- panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">164 stiker</span></div>'
+ panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">176 stiker</span></div>'
  let p=state.items[chosen]
  if(p){
  panel.insertAdjacentHTML('beforeend','<div class="row"><strong>'+(p.id==='label'?'Teks bebas':stickers[p.id])+'</strong><button class="dangerText" id="remove">'+icon('trash')+'Hapus</button></div>')
@@ -216,8 +216,9 @@ function stickerPanel(){
 function removeSticker(){if(chosen>=0)commit(()=>{state.items.splice(chosen,1);chosen=-1})}
 function filterPanel(){
  panel.innerHTML='<div class="row"><h3>Beauty</h3><button class="link" id="beautyReset">Reset</button></div>';slider('Kulit halus',state.beauty,0,100,'%',v=>state.beauty=v);$('beautyReset').onclick=()=>commit(()=>{state.beauty=state.light=state.filter=0});panel.insertAdjacentHTML('beforeend','<h3>Filter foto</h3><div id="filters" class="grid"></div>')
- let im=(state.mode?track()[0]?.img:src(state,0))||samples[0],mini=canvas(200)
+ let im=(state.mode?track()[0]?.img:src(state,0))||state.photo.find(p=>p.img)?.img,mini=canvas(200)
  if(im)paintCell(mini.getContext('2d'),im,blank(),{x:0,y:0,w:200},0)
+ if(!im){let tiny=canvas(96);landscape(tiny.getContext('2d'),96,96,world);mini.getContext('2d').drawImage(tiny,0,0,200,200)}
  filters.forEach((label,i)=>{let cv=tile(label,state.filter===i,()=>commit(()=>state.filter=i),$('filters'),'filter');cv.getContext('2d').drawImage(processPhoto(mini,i,0),0,0,180,180)})
  slider('Kecerahan',state.light,-55,55,'',v=>state.light=v)
 }
@@ -234,10 +235,10 @@ function editPhoto(){
 function dialog(title,html){$('title').textContent=title;$('body').innerHTML=html;modal.showModal()}
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
-$('help').onclick=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Foto contoh akan hilang saat kamu memasukkan foto sendiri.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
+$('help').onclick=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Ketuk kotak bertanda tambah untuk memilih foto. Tombol bulan mengganti suasana studio tanpa mengubah hasil fotomu.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
 $('reset').onclick=()=>{
  dialog('Mulai ulang sesi?','<p>Semua perubahan di sesi ini akan dihapus. Draf tersimpan dan koleksi tetap ada. Unduh dulu kalau kamu ingin menyimpan hasilnya.</p><div class="row"><button class="secondary wide" id="cancel">Batal</button><button class="danger wide" id="confirm">Mulai ulang</button></div>')
- $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Aksesori';findSticker='';state=startState();before=[];after=[];page=12;slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
+ $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Pixel';findSticker='';state=startState();before=[];after=[];page=13;slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
 }
 let target=-1
 function pick(index=-1){target=index;$('file').multiple=index<0;$('file').click()}
@@ -339,7 +340,7 @@ function camera(index=-1){
 }
 $('save').onclick=()=>{
  if(state.mode){exportMotion();return}
- if(state.user){
+ {
  let missing=geom().cells.findIndex((_,i)=>!state.photo[i].img)
  if(missing>=0){
  dialog('Bingkai belum lengkap','<p>Isi semua kotak, gunakan foto yang sama untuk kotak kosong, atau pilih tata letak dengan lebih sedikit foto.</p><button class="primary" id="fill">Tambah foto</button>'+(state.photo.some(p=>p.img)?'<button class="secondary" id="repeat">Ulangi foto yang ada</button>':''))
@@ -356,9 +357,6 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
 })
 async function init(){
- const img=new Image();img.src='sample.webp'
- await Promise.all([preloadIcons(),img.decode(),document.fonts.load('700 92px Caveat'),document.fonts.load('700 16px DM')])
- let w=Math.floor(img.width/2),h=Math.floor(img.height/2)
- for(let i=0;i<4;i++){let cv=canvas(w-10,h-10);cv.getContext('2d').drawImage(img,-(i%2*w+5),-(Math.floor(i/2)*h+5));samples.push(cv)}
+ await Promise.allSettled([preloadIcons(),...fonts.map(f=>document.fonts.load('700 64px '+f))])
 }
-window.addEventListener("DOMContentLoaded",()=>init().catch(()=>notify('Foto contoh gagal dimuat. Kamu tetap bisa mengunggah foto.')).finally(()=>{openLinkedDesign();refresh()}))
+window.addEventListener('DOMContentLoaded',()=>{openLinkedDesign();refresh();init().then(()=>{draw();if(tab==='Bingkai'&&slot<0)controls()})})

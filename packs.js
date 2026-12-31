@@ -165,3 +165,13 @@ frames.push(
  ['Karcis','#ffdc75','SIMPAN TIKET INI','ticket,rec,labelStar,pixel','ruler','#fff1c1',3,'ticket'],
  ['Minggu Pagi','#c9ebb6','jalan dulu','daisies,basket,berry,tea','gingham','#eaf9b4',0,'flower']
 )
+
+groups.push('Pixel Arcade')
+frames.push(
+ ['Berry Cat','#ff96bb','KEDIPITA','pxKitty,pxLife,pxBerry,pxBow','gingham','#ffc2d3',4],
+ ['Star Quest','#7971e0','STAR QUEST','pxStar,pxMoon,pxPad,pxLife','grid','#514594',8],
+ ['Froggy','#93dca6','lucky day!','pxFrog,pxFlower,pxShroom,pxFlower','gingham','#ccf3a0',9],
+ ['Cloud Nine','#83ceff','on cloud 9','pxCloud,pxStar,pxCloud,pxBun','dots','#cdeaff',4,'arch'],
+ ['1UP','#ffbb5e','PLAYER 01','pxPad,pxLife,pxStar,pxShroom','checker','#ffee95',7],
+ ['Moon Bunny','#c7adff','sweet dreams','pxBun,pxBow,pxMoon,pxCloud','grid','#ffcbed',4,'heart']
+)

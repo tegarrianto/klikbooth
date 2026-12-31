@@ -34,7 +34,8 @@ function sticker(c,id,x,y,w,angle=0){
  function oval(x,y,r,h,f,s=dark,l=3,a=0){c.beginPath();c.ellipse(x,y,r,h,a,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke()}}
  function face(y=48){oval(42,y,2.5,5,dark,null);oval(58,y,2.5,5,dark,null);path('M41 '+(y+8)+'q9 12 18 0',null,dark,3)}
  function heart(x,y,size,col=pink){c.save();c.translate(x,y);c.scale(size/100,size/100);path('M50 91C37 80 4 59 4 34C4 9 33 4 50 26C69 2 96 12 96 34C96 59 63 80 50 91Z',col,dark,4);path('M16 36Q17 26 27 25',null,'white',5);c.restore()}
- if(pictureIcons[id])c.drawImage(pictureIcons[id],0,0,100,100)
+ if(Object.hasOwn(sprites,id))drawSprite(c,id)
+ else if(pictureIcons[id])c.drawImage(pictureIcons[id],0,0,100,100)
  else if(Object.hasOwn(ornaments,id)||Object.hasOwn(words,id))customArt(c,id)
  else switch(id){
  case 'star':path('M42 10 Q50 -4 57 10L67 31 90 34Q104 36 93 47L77 62 81 85Q83 98 70 92L50 81 27 93Q16 98 18 84L22 62 6 46Q-4 35 10 34L33 31Z',yellow,dark,3.3);face(46);oval(33,55,4.4,2.8,'#ff9669',null);oval(67,55,4.4,2.8,'#ff9669',null);break
@@ -89,6 +90,7 @@ function backdrop(c,s,g){
 function decorations(c,s,g){
  let {height:h,foot}=g,icons=frames[s.frame][3].split(','),b=h-foot
  if(!s.decor)return
+ if(s.frame>=78){pixelDecor(c,s,g);return}
  if(s.frame===72){signatureArt(c,g);return}
  if(!icons[0])return
  let points=[[83,82,148,-15],[924,86,146,12],[907,b-7,169,13],[104,b+22,178,-18]]

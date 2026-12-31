@@ -6,8 +6,8 @@ Object.assign(paths,{
  face:'M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M8 9v1m8-1v1m-7 4q3 4 6 0',
  pause:'M9 5v14m6-14v14',play:'M6 4l13 8-13 8Z'
 })
-let phase=0,playing=true,lastStep=0,selectSet='Aksesori',findSticker='',speed=1
-const track=()=>state.clip||(state.user?state.photo.slice(0,count()).filter(p=>p.img):samples.map(img=>({...blank(),img})))
+let phase=0,playing=true,lastStep=0,selectSet='Pixel',findSticker='',speed=1
+const track=()=>state.clip||state.photo.slice(0,count()).filter(p=>p.img)
 function orderFor(n){
  const order=Array.from({length:n},(_,i)=>i)
  return state.mode===2?order.concat(order.slice(1,-1).reverse()):order
@@ -43,7 +43,7 @@ function renderPreview(){
  render(print,motionState(list[order[phase]]),640,true)
 }
 function cycle(now){
- if(state.mode&&playing&&!drag&&!modal.open&&!document.hidden&&now-lastStep>=frameDelay()){
+ if(state.mode&&playing&&track().length>1&&!drag&&!modal.open&&!document.hidden&&now-lastStep>=frameDelay()){
  lastStep=now;phase++;renderPreview()
  }
  requestAnimationFrame(cycle)
@@ -53,10 +53,10 @@ function initPack(){
  const pack=$('pack')
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
- top.className='row';top.append(wrap.firstElementChild,button('Galeri · 78',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
+ top.className='row';top.append(wrap.firstElementChild,button('Galeri · 84',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
  if(state.mode){
  let row=$('layouts').parentElement;row.innerHTML='<div class="row"><h3>'+modes[state.mode]+'</h3><span class="meta">'+track().length+' gambar</span></div><p class="sub">Rekam 2 detik atau unggah 2–20 foto berurutan. Ketuk pratinjau untuk menjeda.</p>'
- row.firstChild.prepend(button("Galeri · 78",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
+ row.firstChild.prepend(button("Galeri · 84",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
  let hidden=document.createElement('div');hidden.id='layouts';hidden.hidden=true;row.append(hidden)
  }
 }
@@ -116,7 +116,7 @@ async function exportMotion(){
  }
  worker.terminate()
  let blob=new Blob([data.bytes],{type:'image/gif'});url=URL.createObjectURL(blob)
- $('body').innerHTML='<img id="export" alt="Hasil animasi"><p class="sub">'+w+' × '+cv.height+' px · '+order.length+' frame · '+(blob.size/1048576).toFixed(1)+' MB'+(!state.user&&!state.clip?' · Foto contoh':'')+'</p>'
+ $('body').innerHTML='<img id="export" alt="Hasil animasi"><p class="sub">'+w+' × '+cv.height+' px · '+order.length+' frame · '+(blob.size/1048576).toFixed(1)+' MB'+'</p>'
  $('export').src=url
  let file=new File([blob],'Kedipita-'+state.mode+'-'+Date.now()+'.gif',{type:blob.type})
  $('body').append(button('Simpan GIF',()=>{let a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()},'download','primary'))
@@ -264,7 +264,7 @@ function cameraEffects(video,shoot){
  return {reflect:v=>{mirror=v;faces=[];overlay.getContext('2d').clearRect(0,0,560,560)},lock:()=>{sel.disabled=true},stamp}
 }
 
-const galleryOrder=[12,...Array.from({length:12},(_,i)=>(i+4)%12)]
+const galleryOrder=[13,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
 function catalog(){
  let liked=new Set()
  try{liked=new Set(JSON.parse(localStorage.getItem('klikbooth-favorites')||'[]'))}catch{}

@@ -82,7 +82,7 @@ function exportPhoto(){
  const index=+ratio.value,ticket=++serial
  btn.disabled=true;tools(null);$('bgChoice').hidden=!index||index===4
  const output=postCanvas(original,index,bg.value)
- $('resolution').textContent=output.width+' × '+output.height+' px'+(index===4&&original.height/original.width>2.4?' · 2 strip per lembar':'')+(!state.user?' · Foto contoh':'')
+ $('resolution').textContent=output.width+' × '+output.height+' px'+(index===4&&original.height/original.width>2.4?' · 2 strip per lembar':'')
  output.toBlob(blob=>{
  if(!img.isConnected||ticket!==serial)return
  if(!blob){$('resolution').textContent='Gagal menyimpan. Coba format lain.';return}

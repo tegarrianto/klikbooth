@@ -57,16 +57,16 @@ function room(){if(state.items.length<32)return true;notify('Maksimal 32 stiker 
 function freeLabelButton(){
  panel.append(button('Tambah teks bebas',()=>{
   if(!room())return
-  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:0,x:500,y:.45,w:380,angle:-8})-1})
+  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:state.font,x:500,y:.45,w:380,angle:-8})-1})
   $('labelText').focus();$('labelText').select()
  },'plus'))
 }
 function layerTools(p){
  if(p.id==='label'){
- panel.insertAdjacentHTML('beforeend','<input type="text" id="labelText" maxlength="36" aria-label="Teks bebas" placeholder="Tulis di sini"><div class="row"><select id="layerFont" aria-label="Jenis huruf teks bebas"><option>Tulisan tangan</option><option>Modern</option><option>Klasik</option><option>Mesin tik</option></select><input type="color" id="layerInk" aria-label="Warna teks bebas"></div>')
+ panel.insertAdjacentHTML('beforeend','<input type="text" id="labelText" maxlength="36" aria-label="Teks bebas" placeholder="Tulis di sini"><div class="row"><h3>Jenis huruf · 20</h3><input type="color" id="layerInk" aria-label="Warna teks bebas"></div>')
  let el=$('labelText');el.value=p.value;let typing=false
  el.oninput=()=>{if(!typing)record();typing=true;p.value=el.value;draw()};el.onblur=()=>typing=false
- $('layerFont').selectedIndex=p.font;$('layerFont').onchange=e=>commit(()=>p.font=e.target.selectedIndex)
+ fontGrid(panel,p.font,i=>commit(()=>p.font=i))
  colorField('layerInk',p,'color');toggle('Garis luar',p.outline,v=>p.outline=v)
  }
  let row=document.createElement('div');row.className='row'
@@ -96,11 +96,11 @@ function parseDesign(d){
  const hex=(x,def='')=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x)?x:def
  const text=(x,limit)=>typeof x==='string'?x.slice(0,limit):''
  const s=initial();chooseFrame(s,d.frame)
- Object.assign(s,{mode:n(d.mode,0,2),beauty:n(d.beauty,0,100),shape:typeof d.shape==="string"&&Object.hasOwn(shapes,d.shape)?d.shape:s.shape,layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,3),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
+ Object.assign(s,{mode:n(d.mode,0,2),beauty:n(d.beauty,0,100),shape:typeof d.shape==="string"&&Object.hasOwn(shapes,d.shape)?d.shape:s.shape,layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,fonts.length-1),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
  s.items=d.items.map(p=>{
   if(typeof p.id!=='string'||(p.id!=='label'&&!Object.hasOwn(stickers,p.id)))throw Error()
   const out={id:p.id,x:n(p.x,0,1000),y:Number.isFinite(p.y)?clamp(p.y,1,0):.5,w:n(p.w,50,990),angle:n(p.angle,-180,180,0)}
-  if(p.id==='label')Object.assign(out,{value:text(p.value,36),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,3)})
+  if(p.id==='label')Object.assign(out,{value:text(p.value,36),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,fonts.length-1)})
   return out
  })
  return s
