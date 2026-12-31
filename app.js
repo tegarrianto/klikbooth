@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={
+ phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 18h4M12 6v8m-3-3 3 3 3-3',
  draft:'M3 6a2 2 0 0 1 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM9 13h6m-3-3v6',
  bookmark:'M6 3h12q1 0 1 1v17l-7-5-7 5V4q0-1 1-1Z',
  Desain:'M12 3a9 9 0 0 0 0 18c4 0-1-6 4-6h1c7 0 5-12-5-12ZM7 11v.1m3-4v.1m5 0v.1m3 4v.1',
@@ -201,7 +202,7 @@ function layoutIcon(i){
 }
 function chooseFrame(s,k){
  startPaper(s,k)
- s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true;pickZine(s)
+ s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true;pickZine(s);if(s.letter===4)s.cutout=false
  if(!s.custom){s.text=frames[k][2];s.font=frames[k][6]??([2,11,17].includes(k)?3:0);s.size=k>=78?84:s.font?66:92;s.ink=''}
 }
 function tile(label,selected,fn,el,extra=''){
@@ -222,13 +223,14 @@ function framesPanel(){
 }
 function textPanel(){
  panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf · '+fonts.length+'</h3><div id="fontBox"></div></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
- $('caption').value=state.text;let typing=false;$('caption').oninput=e=>{if(!typing)record();typing=true;state.custom=true;state.text=e.target.value;draw()};$('caption').onblur=()=>typing=false
+ $('caption').value=state.text;let typing=false;$('caption').oninput=e=>{if(!typing)record();typing=true;state.custom=true;if(state.pieces)reflowStrip(state,state.text,e.target.value);state.text=e.target.value;draw()};$('caption').onblur=()=>typing=false
  if(paperOf(state))paperFields()
  songControls()
  fontGrid($('fontBox'),paperOf(state)&&state.cutout?-1:state.font,i=>commit(()=>{state.font=i;state.custom=true;if(paperOf(state))state.cutout=false}))
- colors(state.ink||contrast(state.end||state.color),v=>{state.ink=v;state.custom=true})
+ if(state.letter===4)$('colors').hidden=true
+ else colors(state.ink||contrast(state.end||state.color),v=>{state.ink=v;state.custom=true})
  slider('Ukuran teks',state.size,30,115,'',v=>{state.size=v;state.custom=true})
- let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',letter:0,zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
+ let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',letter:0,pieces:undefined,zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
 }
 function stickerPanel(){
  panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">198 stiker</span></div>'
@@ -265,7 +267,7 @@ function editPhoto(){
 function dialog(title,html){$('title').textContent=title;$('body').innerHTML=html;modal.showModal()}
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
-$('help').onclick=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Pilih Scrapbook untuk bingkai kolase. Di tab Teks kamu bisa mengganti judul, catatan dan tahun. Ketuk kotak bertanda tambah untuk memilih foto. Tombol bulan mengganti suasana studio tanpa mengubah hasil fotomu.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
+const showGuide=()=>dialog('Cara pakai Kedipita','<p><strong>1. Pilih mode</strong>Pilih Foto untuk kolase, Live GIF untuk animasi berulang, atau Boomerang untuk gerak bolak-balik. Untuk animasi, rekam langsung atau unggah 2–20 gambar. Pilih Scrapbook untuk bingkai kolase. Di tab Teks kamu bisa mengganti judul, catatan dan tahun. Pilih Majalah lalu ketuk huruf yang ingin diedit. Kunci huruf favorit agar tetap sama saat memilih Acak semua. Ketuk kotak bertanda tambah untuk memilih foto. Tombol bulan mengganti suasana studio tanpa mengubah hasil fotomu.</p><p><strong>2. Isi bingkai</strong>Buka kamera untuk mengambil foto berurutan atau unggah dari galeri. Ketuk kotak kosong untuk menambah foto, atau ketuk foto untuk memotong dan menggantinya.</p><p><strong>3. Kreasikan fotomu</strong>Pilih warna dan bingkai, lalu tambahkan stiker. Geser stiker dengan jari atau mouse. Pilih Pasang otomatis di tab Stiker untuk menempatkan aksesori pada wajah dalam foto. Gunakan slider Beauty di tab Filter. Ubah tulisan di tab Teks dan coba Filter.</p><p><strong>4. Simpan desain</strong>Buka Desain untuk mengatur motif, gradasi dan bentuk foto. Koleksi menyimpan template tanpa foto. Buka Draf untuk menyimpan sesi lengkap beserta fotonya di browser ini, lalu lanjutkan kapan saja. <br><br><strong>5. Simpan hasilnya</strong>Unduh dalam format PNG atau JPG sebelum menutup halaman. Pilih Story untuk ukuran 9:16 atau Feed untuk 4:5. Simpan draf jika kamu mau mengedit lagi setelah menutup halaman.</p>')
 $('reset').onclick=()=>{
  dialog('Mulai ulang sesi?','<p>Semua perubahan di sesi ini akan dihapus. Draf tersimpan dan koleksi tetap ada. Unduh dulu kalau kamu ingin menyimpan hasilnya.</p><div class="row"><button class="secondary wide" id="cancel">Batal</button><button class="danger wide" id="confirm">Mulai ulang</button></div>')
  $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Pixel';findSticker='';state=startState();before=[];after=[];page=Math.floor(entryFrame/6);slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
@@ -391,4 +393,7 @@ document.addEventListener('keydown',e=>{
 async function init(){
  await Promise.allSettled([preloadIcons(),...fonts.map(f=>document.fonts.load('700 64px '+f))])
 }
-window.addEventListener('DOMContentLoaded',()=>{openLinkedDesign();refresh();init().then(()=>{draw();refreshSamples();if(tab==='Bingkai'&&slot<0)controls()})})
+window.addEventListener('DOMContentLoaded',()=>{if(!location.hash&&new URLSearchParams(location.search).get('gaya')==='majalah'){
+ tab='Teks';state.letter=4;state.custom=true;state.cutout=false;state.pieces=makeStrip(glyphs(state.text))
+ }
+ openLinkedDesign();refresh();init().then(()=>{draw();refreshSamples();if(tab==='Bingkai'&&slot<0)controls()})})

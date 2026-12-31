@@ -5,11 +5,25 @@
   <p><strong><a href="https://tegarrianto.github.io/klikbooth/">Buka Kedipita</a></strong> · <a href="https://github.com/tegarrianto">@tegarrianto</a></p>
 </div>
 
-![Langit senja Kedipita Pixel Arcade](kedipita-pixel.png)
+[![Kedipita dengan potongan huruf majalah](kedipita-majalah.png)](https://tegarrianto.github.io/klikbooth/?koleksi=kolase&gaya=majalah)
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
-## Kedipita v9 · Font scrapbook
+## Kedipita v10 · Huruf majalah
+
+[Coba editor Majalah](https://tegarrianto.github.io/klikbooth/?koleksi=kolase&gaya=majalah) atau buka **Teks → Majalah** untuk judul bingkai maupun teks bebas.
+
+- Ketuk potongan huruf untuk mengganti font, tinta, warna kertas, dan kemiringannya.
+- **Acak satu** mengubah potongan terpilih. **Kunci huruf** melindungi potongan bertanda kuning saat kamu memilih **Acak semua**.
+- Simpan ke Draf atau Koleksi untuk mempertahankan setiap potongan. Link desain membawa tulisan dan pilihan huruf tanpa menyertakan foto.
+
+## Pasang dan bagikan aplikasi
+
+Buka ikon ponsel di bagian atas atau **Pasang & bagikan** di paling bawah. Pilih **Pasang Kedipita** bila browser menawarkannya, atau ikuti petunjuk yang muncul di perangkat. Di iPhone, gunakan menu Bagikan di Safari dan pilih Tambah ke Layar Utama. Sesudah ada keterangan siap offline, studio bisa dibuka kembali selama browser masih menyimpan data situs.
+
+**Salin link aplikasi** menyalin alamat publik. Aplikasi pesan yang mendukung pratinjau dapat menampilkan sampul Kedipita 1200 × 630 piksel. Gambar pada kartu ini sama untuk semua orang. Untuk memperlihatkan hasil foto, gunakan tombol bagikan setelah mengunduh hasil.
+
+## Font scrapbook
 
 Buka **Teks** lalu ketik judul atau pilih **Tambah teks bebas**. Lihat contoh tulisanmu di 40 pilihan font dalam empat kelompok, **Scrapbook**, **Tangan**, **Pixel**, dan **Lainnya**. Tiap teks bebas bisa menggunakan kombinasi sendiri.
 

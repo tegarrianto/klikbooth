@@ -57,7 +57,7 @@ function room(){if(state.items.length<32)return true;notify('Maksimal 32 stiker 
 function freeLabelButton(){
  panel.append(button('Tambah teks bebas',()=>{
   if(!room())return
-  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:state.font,letter:state.letter||0,x:500,y:.45,w:380,angle:-8})-1})
+  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:state.font,letter:state.letter||0,pieces:state.letter===4?makeStrip(glyphs('Halo!')):undefined,x:500,y:.45,w:380,angle:-8})-1})
   $('labelText').focus();$('labelText').select()
  },'plus'))
 }
@@ -65,9 +65,9 @@ function layerTools(p){
  if(p.id==='label'){
  panel.insertAdjacentHTML('beforeend','<input type="text" id="labelText" maxlength="36" aria-label="Teks bebas" placeholder="Tulis di sini"><div class="row"><h3>Jenis huruf · '+fonts.length+'</h3><input type="color" id="layerInk" aria-label="Warna teks bebas"></div>')
  let el=$('labelText');el.value=p.value;let typing=false
- el.oninput=()=>{if(!typing)record();typing=true;p.value=el.value;draw()};el.onblur=()=>typing=false
+ el.oninput=()=>{if(!typing)record();typing=true;if(p.pieces)reflowStrip(p,p.value,el.value);p.value=el.value;draw()};el.onblur=()=>typing=false
  fontGrid(panel,p.font,i=>commit(()=>p.font=i))
- colorField('layerInk',p,'color');toggle('Garis luar',p.outline,v=>p.outline=v)
+ $('layerInk').hidden=p.letter===4; colorField('layerInk',p,'color');toggle('Garis luar',p.outline,v=>p.outline=v)
  }
  let row=document.createElement('div');row.className='row'
  row.append(button('Gandakan',()=>{if(room())commit(()=>{chosen=state.items.push({...p,x:p.x>850?p.x-70:p.x+70,y:p.y>.8?p.y-.06:p.y+.06})-1})},'copy'))
@@ -88,7 +88,7 @@ function swapPanel(){
 // Project designs deliberately omit image buffers, camera metadata and crop history.
 function designData(s){
  let {mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
- return {letter:s.letter,mixBits:s.mixBits,remixPlan:s.remixPlan,zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
+ return {pieces:packStrip(s.pieces),letter:s.letter,mixBits:s.mixBits,remixPlan:s.remixPlan,zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,pieces:packStrip(p.pieces),x:Math.round(p.x),y:+p.y.toFixed(5)}))}
 }
 function parseDesign(d){
  if(!d||!Number.isInteger(d.frame)||!frames[d.frame]||!Array.isArray(d.items)||d.items.length>32)throw Error()
@@ -97,7 +97,7 @@ function parseDesign(d){
  const text=(x,limit)=>typeof x==='string'?x.slice(0,limit):''
  const s=initial();chooseFrame(s,d.frame)
  Object.assign(s,{mode:n(d.mode,0,2),beauty:n(d.beauty,0,100),shape:typeof d.shape==="string"&&Object.hasOwn(shapes,d.shape)?d.shape:s.shape,layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,fonts.length-1),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
- s.letter=n(d.letter,0,3)
+ s.letter=n(d.letter,0,4);s.pieces=readStrip(d.pieces,s.text,s.letter)
  s.mixBits=n(d.mixBits,0,15)
  if(Number.isInteger(d.remixPlan)&&spreads[d.remixPlan])s.remixPlan=d.remixPlan
  if(typeof d.zTag==='string'&&zineOf(s))s.zTag=text(d.zTag,25)
@@ -105,11 +105,12 @@ function parseDesign(d){
  if(typeof d.note==='string')s.note=text(d.note,26)
  if(typeof d.year==='string')s.year=text(d.year,6)
  if(typeof d.cutout==='boolean')s.cutout=d.cutout
+ if(s.letter===4)s.cutout=false
  s.noteEdited=!!d.noteEdited;s.mix=n(d.mix,0,71)
  s.items=d.items.map(p=>{
   if(typeof p.id!=='string'||(p.id!=='label'&&!Object.hasOwn(stickers,p.id)))throw Error()
   const out={id:p.id,x:n(p.x,0,1000),y:Number.isFinite(p.y)?clamp(p.y,1,0):.5,w:n(p.w,50,990),angle:n(p.angle,-180,180,0)}
-  if(p.id==='label')Object.assign(out,{value:text(p.value,36),letter:n(p.letter,0,3),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,fonts.length-1)})
+  if(p.id==='label')Object.assign(out,{value:text(p.value,36),letter:n(p.letter,0,4),pieces:readStrip(p.pieces,text(p.value,36),p.letter),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,fonts.length-1)})
   return out
  })
  return s
@@ -121,7 +122,7 @@ function clearLink(){if(location.hash.startsWith('#d='))history.replaceState(nul
 function openLinkedDesign(){
  if(!location.hash.startsWith('#d='))return
  try{
- let encoded=location.hash.slice(3);if(encoded.length>26000)throw Error()
+ let encoded=location.hash.slice(3);if(encoded.length>65536)throw Error()
  let bytes=Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),a=>a.charCodeAt(0))
  let s=parseDesign(JSON.parse(new TextDecoder().decode(bytes)))
  record();applyDesign(s);notify('Desain dibuka. Tambahkan foto kamu sendiri.')
@@ -131,7 +132,8 @@ window.addEventListener('hashchange',()=>{openLinkedDesign();refresh()})
 function shareDesign(){
  let bytes=new TextEncoder().encode(JSON.stringify(designData(state)))
  let code=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_')
- const url=location.origin+location.pathname+'#d='+code
+ if(code.length>65536)return notify('Terlalu banyak elemen untuk link. Simpan ke koleksi dulu.')
+ const url=location.origin+location.pathname+'?v=10#d='+code
  dialog('Bagikan desain','<p>Link berisi desain, teks dan stiker. Foto kamu tetap di perangkat ini.</p><input type="text" readonly id="shareUrl" aria-label="Link desain"><button id="copyLink" class="primary">'+icon('copy')+'Salin link desain</button>')
  $('shareUrl').value=url;$('shareUrl').onclick=e=>e.target.select()
  $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('copyLink').textContent='Link disalin'}catch{$('shareUrl').select();$('copyLink').textContent='Pilih Salin di perangkatmu'}}

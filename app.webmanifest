@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Kedipita — Pixel Photobooth",
+  "short_name": "Kedipita",
+  "description": "Photobooth, scrapbook, dan huruf majalah di HP dan desktop.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18142d",
+  "theme_color": "#211b39",
+  "categories": ["photo", "entertainment"],
+  "icons": [
+    {"src":"camera-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"camera-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Huruf Majalah","url":"./?koleksi=kolase&gaya=majalah"},
+    {"name":"Bingkai Pixel","url":"./?koleksi=pixel"},
+    {"name":"Kartu Musik","url":"./?koleksi=musik"}
+  ]
+}

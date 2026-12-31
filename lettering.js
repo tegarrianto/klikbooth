@@ -21,6 +21,7 @@ function drawLetters(c,text,x,y,width,size,font,ink,outline=false){
 }
 function letterLine(c,p,value,x,y,width,size,color,outline=false){
  const mode=p.letter||0
+ if(mode===4)return printStrip(c,p,value,x,y,width,size,outline)
  if(!mode){
  if(p.font>=20)return drawLetters(c,value,x,y,width,size,p.font,color,outline)
  c.save();c.fillStyle=color;c.font='700 '+size+'px '+fonts[p.font];c.textAlign='center';c.textBaseline='middle'
@@ -57,13 +58,16 @@ function letterLine(c,p,value,x,y,width,size,color,outline=false){
  }
  c.restore()
 }
-function refreshSamples(){panel.querySelector('.fontGrid')?.repaint?.()}
+function refreshSamples(){panel.querySelector('.letterMenu')?.redraw?.()}
 function fontGrid(parent,selected,apply){
  const isLabel=parent===panel,model=isLabel?state.items[chosen]:state
  const input=$(isLabel?'labelText':'caption')
  const root=document.createElement('div'),nav=document.createElement('div'),box=document.createElement('div'),styles=document.createElement('div')
  root.className='letterMenu';nav.className='faceGroups';styles.className='paperStyles';box.className='fontGrid'
  const classic=!isLabel&&paperOf(state)&&state.cutout
+ root.append(styles)
+ const mag=model.letter===4?magazineEditor(root,model,input):null
+ const current=()=>mag?mag.active():selected
  let active=selected>=20?faceGroups.findIndex(g=>g[1].includes(selected)):0
  function tabs(){
  Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',active===i))
@@ -72,18 +76,19 @@ function fontGrid(parent,selected,apply){
  const name=familyNames[i]
  const b=button(name,()=>{
  const y=box.scrollTop,index=active
+ if(mag){mag.choose(i);tabs();box.scrollTop=y;return}
  apply(i)
  const next=panel.querySelector('.fontGrid')
  if(next){next.setGroup(index);next.scrollTop=y}
  },null,'fontOption')
  const cv=canvas(340,78)
- b.title=b.ariaLabel=name;b.dataset.face=i;b.prepend(cv);b.setAttribute('aria-pressed',selected===i)
+ b.title=b.ariaLabel=name;b.dataset.face=i;b.prepend(cv);b.setAttribute('aria-pressed',current()===i)
  box.append(b)
  }
  box.repaint()
  }
  box.repaint=()=>{
- const text=Array.from(input.value.trim()||'Kedipita').slice(0,13).join('')
+ const text=mag?mag.sample():Array.from(input.value.trim()||'Kedipita').slice(0,13).join('')
  for(const b of box.children){
  const cv=b.firstChild,c=cv.getContext('2d')
  c.clearRect(0,0,cv.width,cv.height)
@@ -96,20 +101,27 @@ function fontGrid(parent,selected,apply){
  const b=button(faceGroups[i][0],()=>{box.setGroup(i);box.scrollTop=0},null,'fontTab')
  nav.append(b)
  }
- for(const [i,name] of ['Polos','Gunting','Koran','Pita'].entries()){
+ for(const [i,name] of ['Polos','Gunting','Koran','Pita','Majalah'].entries()){
  const b=button(name,()=>{
  const index=active,y=box.scrollTop
- commit(()=>{model.letter=i;if(!isLabel){model.custom=true;if(paperOf(model))model.cutout=false}})
- const next=panel.querySelector('.fontGrid');if(next){next.setGroup(index);next.scrollTop=y}
+ commit(()=>{model.letter=i;if(i===4)model.pieces=makeStrip(glyphs(input.value),model.pieces);if(!isLabel){model.custom=true;if(paperOf(model))model.cutout=false}})
+ const next=panel.querySelector('.fontGrid');if(next&&i!==4){next.setGroup(index);next.scrollTop=y}
  },null,'letterOption')
  b.setAttribute('aria-pressed',!classic&&(model.letter||0)===i);b.ariaLabel='Gaya '+name
  const cv=canvas(154,74)
  letterLine(cv.getContext('2d'),{letter:i,font:20},'Abc',77,37,130,48,'#fff3dd')
  b.prepend(cv);styles.append(b)
  }
- root.append(styles,nav,box);parent.append(root);tabs()
- if(selected>=20)requestAnimationFrame(()=>{
+ root.append(nav,box);parent.append(root)
+ root.redraw=()=>{box.repaint();mag?.paint()}
+ root.showFace=()=>{
+ active=Math.max(0,faceGroups.findIndex(g=>g[1].includes(current())))
+ tabs();box.scrollTop=0
+ requestAnimationFrame(()=>{
  const b=box.querySelector('[aria-pressed=true]')
  if(b&&box.isConnected&&!box.scrollTop&&b.offsetTop+b.offsetHeight>box.clientHeight)box.scrollTop=b.offsetTop
  })
+ }
+ if(mag||selected>=20)root.showFace()
+ else tabs()
 }

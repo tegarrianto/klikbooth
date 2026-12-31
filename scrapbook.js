@@ -262,6 +262,7 @@ function paperFields(){
  field.oninput=()=>{if(!editing)record();editing=true;state[key]=field.value;if(key==='note')state.noteEdited=true;draw()}
  field.onblur=()=>editing=false
  }
+ if(state.letter===4)$('remix').closest('.row').style.display='none'
  $('cutToggle').checked=state.cutout
  $('cutToggle').onchange=e=>commit(()=>{state.cutout=e.target.checked;state.letter=0})
  $('remix').onclick=()=>commit(()=>{state.cutout=true;state.letter=0;state.mix=(state.mix+1)%72})

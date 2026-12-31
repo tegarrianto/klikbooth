@@ -135,3 +135,37 @@ main{gap:21px}.lives{display:flex;margin-left:5px}
 .letterMenu .fontOption canvas{width:100%;max-width:174px}
 .letterMenu .fontOption[aria-label="Covered By Your Grace"]{font-size:11px}
 @media(max-width:380px){.letterMenu .fontOption[aria-label="Covered By Your Grace"]{font-size:10px}.fontTab{font-size:12px}}
+
+/* Per-letter artboard */
+.letterMenu .paperStyles{gap:4px}
+.letterMenu .letterOption{padding:5px 1px;gap:3px}
+.letterOption[aria-label="Gaya Majalah"]:not([aria-pressed=true]){color:#ffdf8b;border-color:#bc87a3}
+.magEditor,.magTools{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.magEditor{background:#211937;border:1px solid #634d81;padding:12px;border-radius:10px}
+.magEditor strong,.magEditor button,.magEditor label{font-size:14px}
+.magEditor .link{padding:4px;color:#ffb8d6}
+.magStrip{display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:#ded1f0;font-size:14px}
+.magPiece{background:#392c54;border:2px solid transparent;padding:0;position:relative;border-radius:6px;width:43px;height:49px}
+.magPiece canvas{width:100%;pointer-events:none}
+.magPiece[aria-pressed=true]{border-color:#ff9ec7;background:#5c385b}
+.magPiece.pinned:after{content:"";position:absolute;right:-2px;top:-3px;background:#ffdb6c;border:2px solid #211937;border-radius:50%;width:10px;height:10px}
+.magRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.magRow label,.magAngle{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.magRow .choice{padding:6px 3px;min-height:42px}
+.magAngle input{min-width:0;flex:1}
+.magAngle output{min-width:34px;text-align:right}
+#lockChar[aria-pressed=true]{color:#ffdf8b;border-color:#ffdf8b}
+#panel .magRow input[type=color]{width:52px;height:38px}
+#panel .magRow input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}
+.emptyStrip .fontGrid,.emptyStrip .faceGroups,.magTools[hidden],#colors[hidden],#layerInk[hidden]{display:none}
+.letterMenu .fontGrid{position:relative}
+@media(max-width:375px){.magPiece{width:40px;height:45px}.magEditor{padding:9px}.magEditor button,.letterMenu .letterOption{font-size:12px}}
+#appMenu svg{color:#ffb8d9}
+.appCover{width:100%;border-radius:10px}
+#installArea{display:grid;gap:10px}
+#installArea p{margin:0}
+#offlineStatus{color:#ffd383;font-size:14px}
+#sendApp{gap:8px;flex-wrap:wrap}
+#sendApp .choice{flex:1 0 auto}
+footer button{color:var(--soft);font:600 14px DM;padding:8px 5px}
+@media(display-mode:standalone){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
