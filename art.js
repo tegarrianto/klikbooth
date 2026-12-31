@@ -34,7 +34,9 @@ function sticker(c,id,x,y,w,angle=0){
  function oval(x,y,r,h,f,s=dark,l=3,a=0){c.beginPath();c.ellipse(x,y,r,h,a,0,Math.PI*2);c.fillStyle=f;c.fill();if(s){c.strokeStyle=s;c.lineWidth=l;c.stroke()}}
  function face(y=48){oval(42,y,2.5,5,dark,null);oval(58,y,2.5,5,dark,null);path('M41 '+(y+8)+'q9 12 18 0',null,dark,3)}
  function heart(x,y,size,col=pink){c.save();c.translate(x,y);c.scale(size/100,size/100);path('M50 91C37 80 4 59 4 34C4 9 33 4 50 26C69 2 96 12 96 34C96 59 63 80 50 91Z',col,dark,4);path('M16 36Q17 26 27 25',null,'white',5);c.restore()}
- switch(id){
+ if(pictureIcons[id])c.drawImage(pictureIcons[id],0,0,100,100)
+ else if(Object.hasOwn(ornaments,id)||Object.hasOwn(words,id))customArt(c,id)
+ else switch(id){
  case 'star':path('M42 10 Q50 -4 57 10L67 31 90 34Q104 36 93 47L77 62 81 85Q83 98 70 92L50 81 27 93Q16 98 18 84L22 62 6 46Q-4 35 10 34L33 31Z',yellow,dark,3.3);face(46);oval(33,55,4.4,2.8,'#ff9669',null);oval(67,55,4.4,2.8,'#ff9669',null);break
  case 'flower':for(let i=0;i<8;i++){let a=i*Math.PI/4;oval(50+27*Math.cos(a),50+27*Math.sin(a),21,13,cream,dark,3,a)}oval(50,50,21,21,yellow);face(46);break
  case 'loop':path('M3 68Q19 91 57 61C93 33 71 4 50 38C34 17 22 29 33 48Q56 91 97 70',null,'white',5);break
@@ -72,7 +74,7 @@ function backdrop(c,s,g){
  c.fillStyle=s.color
  if(s.end){let grad=c.createLinearGradient(0,0,w*.6,h);grad.addColorStop(0,s.color);grad.addColorStop(1,s.end);c.fillStyle=grad}
  c.fillRect(0,0,w,h)
- c.fillStyle=contrast(s.color);c.save()
+ patternArt(c,pat,w,h,s);c.fillStyle=contrast(s.color);c.save()
  if(pat==='stitch'){c.strokeStyle='#fff5ca';c.setLineDash([18,10]);c.lineWidth=4;c.strokeRect(20,20,w-40,h-40)}
  if(pat==='confetti'){for(let i=0;i<h*.37;i++){c.save();c.translate((i*317)%w,(i*191)%h);c.rotate(i*1.7);c.fillStyle=['#7151c3','#fc4b62','#059d98','#fcfaeb'][i%4];c.fillRect(-4,-10,8,20);c.restore()}}
  if(pat==='bubble'){for(let y=0;y<h+100;y+=117)for(let x=0;x<w+100;x+=140){c.beginPath();c.arc(x+28,y+20,42,0,Math.PI*2);c.fillStyle='#ffffff44';c.fill();c.lineWidth=5;c.strokeStyle='#ffffffb0';c.stroke()}}
@@ -89,6 +91,12 @@ function decorations(c,s,g){
  if(!s.decor||!icons[0])return
  let points=[[83,82,148,-15],[924,86,146,12],[907,b-7,169,13],[104,b+22,178,-18]]
  icons.forEach((a,i)=>sticker(c,a,...points[i]))
+ if(s.frame===24){
+ for(let [x,y,w,a] of [[957,b*.45,73,8],[33,b*.51,59,-12],[705,27,42,3]])sticker(c,'silverStar',x,y,w,a)
+ c.save();c.lineWidth=8;c.lineJoin=c.lineCap='round';c.strokeStyle='white'
+ c.stroke(new Path2D('M179 60 Q201 18 224 48 T283 19 M740 '+(h-80)+'q28 -49 42 0q32 -49 46 -14q5 22 -48 57q-41 -25 -40 -43'))
+ c.restore()
+ }
  if(s.frame===0){
  c.save();c.lineWidth=8;c.lineJoin=c.lineCap='round';c.strokeStyle='white'
  c.stroke(new Path2D('M163 85 C191 24 228 91 281 20'))

@@ -1,4 +1,5 @@
 const motifs={plain:'Polos',dots:'Polkadot',check:'Kotak',heart:'Hati',star:'Bintang',film:'Film',lines:'Garis',waves:'Ombak',cloud:'Awan',cherry:'Ceri',confetti:'Konfeti',stitch:'Jahitan',bubble:'Gelembung',retro:'Retro'}
+Object.assign(motifs,extraPatterns)
 const collectionKey='klikbooth.designs.v2'
 const button=(label,action,symbol,cls='choice wide')=>{
  const b=document.createElement('button');b.className=cls;b.type='button'
@@ -8,7 +9,7 @@ const button=(label,action,symbol,cls='choice wide')=>{
 function designPanel(){
  panel.innerHTML='<div class="row"><h3>Desain bingkai</h3><button class="link" id="shuffle">'+icon('shuffle')+'Acak</button></div><div class="row" id="studioActions"></div><div class="row"><label for="pattern">Motif</label><select id="pattern"></select></div><div class="row"><label class="row">Warna dasar<input type="color" id="base"></label><label class="row"><input type="checkbox" id="gradient">Gradasi</label><input type="color" id="end" aria-label="Warna gradasi"></div>'
  $('studioActions').append(button('Dari nol',()=>commit(()=>{
-  let s=initial();Object.assign(s,{photo:state.photo,user:state.user,layout:state.layout});chooseFrame(s,8);s.text='';s.custom=true;page=1;state=s;chosen=-1
+  let s=initial();Object.assign(s,{photo:state.photo,user:state.user,layout:state.layout,mode:state.mode,clip:state.clip});chooseFrame(s,8);s.text='';s.custom=true;page=1;state=s;chosen=-1
  }), 'plus'),button('Simpan',saveDesign,'bookmark','primary small wide'),button('Bagikan',shareDesign,'share'))
  $('shuffle').onclick=()=>commit(()=>{
   let k=(state.frame+1+Math.floor(Math.random()*(frames.length-1)))%frames.length
@@ -21,8 +22,10 @@ function designPanel(){
  $('gradient').onchange=e=>commit(()=>state.end=e.target.checked?'#ffafca':'')
  colorField('base',state,'color');colorField('end',state,'end')
  slider('Lebar tepi',geom().p,0,130,'',v=>{state.padding=v;fit()})
- if(count()>1)slider('Jarak foto',state.gap??(layouts[state.layout][0]===2?26:40),0,90,'',v=>{state.gap=v;fit()})
- slider('Lengkungan sudut',state.radius??([2,8,11,17].includes(state.frame)?0:10),0,220,'',v=>state.radius=v)
+ if(count()>1&&!state.mode)slider('Jarak foto',state.gap??(layouts[state.layout][0]===2?26:40),0,90,'',v=>{state.gap=v;fit()})
+ const sr=document.createElement('label');sr.className='row';sr.textContent='Bentuk foto';let sel=document.createElement('select');sel.className='shape'
+ for(let [k,v] of Object.entries(shapes))sel.add(new Option(v,k));sel.value=state.shape;sel.onchange=()=>commit(()=>state.shape=sel.value);sr.append(sel);panel.append(sr)
+ if(state.shape==='square')slider('Lengkungan sudut',state.radius??([2,8,11,17].includes(state.frame)?0:10),0,220,'',v=>state.radius=v)
  if(frames[state.frame][3])toggle('Hiasan bawaan',state.decor,v=>state.decor=v)
  toggle('Tanggal hari ini',!!state.stamp,v=>state.stamp=v?dateStamp():'')
  panel.append(button('Buka koleksi desain',library,'bookmark'))
@@ -84,8 +87,8 @@ function swapPanel(){
 }
 // Project designs deliberately omit image buffers, camera metadata and crop history.
 function designData(s){
- let {layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
- return {layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
+ let {mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
+ return {mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
 }
 function parseDesign(d){
  if(!d||!Number.isInteger(d.frame)||!frames[d.frame]||!Array.isArray(d.items)||d.items.length>32)throw Error()
@@ -93,7 +96,7 @@ function parseDesign(d){
  const hex=(x,def='')=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x)?x:def
  const text=(x,limit)=>typeof x==='string'?x.slice(0,limit):''
  const s=initial();chooseFrame(s,d.frame)
- Object.assign(s,{layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,3),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
+ Object.assign(s,{mode:n(d.mode,0,2),beauty:n(d.beauty,0,100),shape:typeof d.shape==="string"&&Object.hasOwn(shapes,d.shape)?d.shape:s.shape,layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,3),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
  s.items=d.items.map(p=>{
   if(typeof p.id!=='string'||(p.id!=='label'&&!Object.hasOwn(stickers,p.id)))throw Error()
   const out={id:p.id,x:n(p.x,0,1000),y:Number.isFinite(p.y)?clamp(p.y,1,0):.5,w:n(p.w,50,990),angle:n(p.angle,-180,180,0)}
@@ -103,7 +106,7 @@ function parseDesign(d){
  return s
 }
 function applyDesign(s){
- state={...s,photo:state.photo,user:state.user};page=Math.floor(state.frame/6);chosen=slot=-1;tab='Desain';zoomTo(1)
+ state={...s,photo:state.photo,user:state.user,clip:state.clip};page=Math.floor(state.frame/6);chosen=slot=-1;tab='Desain';zoomTo(1)
 }
 function clearLink(){if(location.hash.startsWith('#d='))history.replaceState(null,'',location.pathname+location.search)}
 function openLinkedDesign(){
@@ -147,7 +150,7 @@ function library(){
  let s;try{s=parseDesign(entry.data)}catch{return}
  let row=document.createElement('div');row.className='row savedRow'
  let use=button(String(entry.name),()=>{commit(()=>applyDesign(s));modal.close();reveal()},null,'savedUse')
- let cv=canvas(150);render(cv,s,150);use.prepend(cv)
+ let cv=canvas(150);render(cv,s.mode?{...s,layout:0}:s,150);use.prepend(cv)
  let del=button('',()=>{dialog('Hapus desain ini?','<p id="delName"></p><div class="row" id="deleteActions"></div>');$('delName').textContent=entry.name;$('deleteActions').append(button('Batal',library),button('Hapus',()=>{all.splice(i,1);localStorage.setItem(collectionKey,JSON.stringify(all));library()},null,'danger wide'))},'trash','dangerText small')
  del.ariaLabel='Hapus '+entry.name;row.append(use,del);$('body').append(row)
  })
