@@ -8,6 +8,7 @@ const button=(label,action,symbol,cls='choice wide')=>{
 }
 function designPanel(){
  panel.innerHTML='<div class="row"><h3>Desain bingkai</h3><button class="link" id="shuffle">'+icon('shuffle')+'Acak</button></div><div class="row" id="studioActions"></div><div class="row"><label for="pattern">Motif</label><select id="pattern"></select></div><div class="row"><label class="row">Warna dasar<input type="color" id="base"></label><label class="row"><input type="checkbox" id="gradient">Gradasi</label><input type="color" id="end" aria-label="Warna gradasi"></div>'
+ panel.prepend(mixButton())
  $('studioActions').append(button('Dari nol',()=>commit(()=>{
   let s=initial();Object.assign(s,{photo:state.photo,user:state.user,layout:state.layout,mode:state.mode,clip:state.clip});chooseFrame(s,8);s.text='';s.custom=true;page=1;state=s;chosen=-1
  }), 'plus'),button('Simpan',saveDesign,'bookmark','primary small wide'),button('Bagikan',shareDesign,'share'))
@@ -88,7 +89,7 @@ function swapPanel(){
 // Project designs deliberately omit image buffers, camera metadata and crop history.
 function designData(s){
  let {mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
- return {zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
+ return {mixBits:s.mixBits,remixPlan:s.remixPlan,zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,x:Math.round(p.x),y:+p.y.toFixed(5)}))}
 }
 function parseDesign(d){
  if(!d||!Number.isInteger(d.frame)||!frames[d.frame]||!Array.isArray(d.items)||d.items.length>32)throw Error()
@@ -97,6 +98,8 @@ function parseDesign(d){
  const text=(x,limit)=>typeof x==='string'?x.slice(0,limit):''
  const s=initial();chooseFrame(s,d.frame)
  Object.assign(s,{mode:n(d.mode,0,2),beauty:n(d.beauty,0,100),shape:typeof d.shape==="string"&&Object.hasOwn(shapes,d.shape)?d.shape:s.shape,layout:n(d.layout,0,layouts.length-1,3),color:hex(d.color,s.color),end:hex(d.end),pattern:typeof d.pattern==='string'&&Object.hasOwn(motifs,d.pattern)?d.pattern:'',padding:n(d.padding,0,130,null),gap:n(d.gap,0,90,null),radius:n(d.radius,0,220,null),decor:!!d.decor,text:text(d.text,50),custom:!!d.custom,ink:hex(d.ink),font:n(d.font,0,fonts.length-1),size:n(d.size,30,115,92),stamp:d.stamp?dateStamp():'',filter:n(d.filter,0,8),light:n(d.light,-55,55,0)})
+ s.mixBits=n(d.mixBits,0,15)
+ if(Number.isInteger(d.remixPlan)&&spreads[d.remixPlan])s.remixPlan=d.remixPlan
  if(typeof d.zTag==='string'&&zineOf(s))s.zTag=text(d.zTag,25)
  if(typeof d.music==='boolean')Object.assign(s,{music:d.music,songEdited:!!d.songEdited,songTitle:text(d.songTitle,55),songArtist:text(d.songArtist,46),lyrics:text(d.lyrics,105),songStyle:n(d.songStyle,0,2)})
  if(typeof d.note==='string')s.note=text(d.note,26)

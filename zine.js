@@ -1,6 +1,6 @@
 // Each entry pairs a print treatment with a photo arrangement and an optional song card.
 const zineStart=frames.length
-groups.push('Scrapbook · Diary','Scrapbook · Poster','Pixel · Worlds','Pixel · Desktop','Musik · Mixtape','Musik · 8-bit')
+groups.push('Scrapbook · Diary','Scrapbook · Poster','Pixel · Worlds','Pixel · Desktop','Musik · Mixtape','Musik · 8-bit','Scrapbook · Studio','Scrapbook · Zine')
 const zines=[
  ['Sore Sore','sore di halaman','fff4d9','317348','ruled','book',11,2,'leaf daisies cameraTag butterfly','jurnal kecil'],
  ['Dear Me','dear future me','f5cede','b13458','gingham','post',14,3,'letter tulip pinkBow lipstick','open someday'],
@@ -37,14 +37,26 @@ const zines=[
  ['Heart Sync','HEART SYNC','ffbed9','7b284a','heart','im',8,2,'pxMail pxLife pxNote pxBow','typing...',-1,1,'Pesan Suara','Sinyal Manis','Tawamu nyangkut di ujung rekaman.'],
  ['Boss Radio','BOSS RADIO','1d3653','b7ff74','checker','quest',6,0,'pxPad pxUfo pxNote pxGem','FINAL ROUND',-1,2,'Satu Nyawa','Tim Cadangan','Gagal seratus kali, coba lagi sama kamu.'],
  ['Lagoon','LAGOON','207ea5','f6fd9f','waves','os',9,4,'pxFish pxGem pxStar pxNote','mix_05.mp3',-1,2,'Kaca Biru','Karang Kecil','Dari dasar biru, suaramu sampai juga.'],
- ['Orbit 99','ORBIT 99','231c52','ffc473','plain','world',6,6,'pxUfo pxMoon pxStar pxLife','FM 99',2,2,'Rotasi','Satelit Saku','Berputar jauh buat singgah di matamu.']
+ ['Orbit 99','ORBIT 99','231c52','ffc473','plain','world',6,6,'pxUfo pxMoon pxStar pxLife','FM 99',2,2,'Rotasi','Satelit Saku','Berputar jauh buat singgah di matamu.'],
+ ['Memo Pop','little things','ffd5db','932847','gingham','pin',14,9,'pinkBow tulip letter cherry','noted with love'],
+ ['Orbit Club','SPACE LOG','1a2350','9fcfff','orbit','skybook',10,10,'rocket foilStar planet moon','vol. 08'],
+ ['Airmail','kirim rindu','f7efcf','286a9a','post','mail',11,11,'stamp plane passport letter','buka pelan-pelan'],
+ ['Latte Log','dua gelas','e2c49d','562e31','ruled','pin',13,12,'coffee bean moka toast','kopi dan cerita'],
+ ['Seafoam','pulang ke laut','a0e1db','194778','waves','mail',14,10,'wave shell dolphin plane','postcard no. 5'],
+ ['Dream Vault','midnight file','422747','ffb7db','star','skybook',11,9,'moon spark butterfly planet','secret archive'],
+ ['City Rush','STREET REPORT','ff7146','262031','grid','news',17,11,'shoes bolt cameraTag shades','OFF DUTY'],
+ ['Green Room','BACKSTAGE','c0db7f','152f28','paper','pass',10,9,'guitar ticket mic vinyl','ALL ACCESS'],
+ ['Moodboard','ALL THE FEELS','ffe897','b21f4a','dots','news',12,10,'smile hearts lipstick spark','ISSUE 07'],
+ ['Night Pass','AFTER DARK','27203a','f6b5d5','film','pass',17,12,'headphones ticket disco cd','VIP ENTRY'],
+ ['Doodle Lab','write it down','cbd5ff','342489','ruled','ink',15,11,'pencil notebook star tape','one more page'],
+ ['Toko Pita','putar ulang','ffe6d7','9d2329','checker','ink',0,9,'cassette rose mic music','track of the day']
 ].map(([name,title,color,accent,pattern,kind,font,plan,ids,tag,sky=-1,style=-1,track,artist,line])=>{
  const icons=ids.split(' '),pixel=['im','os','world','quest'].includes(kind)
  frames.push([name,'#'+color,title,icons.join(','),pattern,'',font])
  return {kind,plan,icons,tag,sky,style,track,artist,line,pixel,accent:'#'+accent}
 })
 const zineOf=s=>zines[s.frame-zineStart]
-const zPlan=[0,1,2,3,1,2,3]
+const zPlan=[0,1,2,3,1,2,3,4,5,3,2,2,1]
 const spreads=[
  [[500,718,780,-4]],
  [[367,518,530,-9],[625,969,545,8]],
@@ -52,11 +64,16 @@ const spreads=[
  [[340,493,420,-7],[693,585,375,7],[370,1013,505,-4],[759,1064,290,9]],
  [[500,487,475,-4],[500,1000,475,4]],
  [[500,505,476,-4],[290,1030,388,-7],[715,976,413,6]],
- [[390,723,605,-4],[786,389,260,5],[761,716,260,5],[737,1043,260,5]]
+ [[390,723,605,-4],[786,389,260,5],[761,716,260,5],[737,1043,260,5]],null,null,
+ [[600,632,614,6],[227,403,259,-10],[221,704,259,-10],[314,1043,334,-8]],
+ [[366,819,540,-7],[660,459,414,10],[712,1040,352,7]],
+ [[500,619,689,0],[278,1068,362,-9],[698,1067,365,8]],
+ [[370,607,567,-7],[672,957,473,12]]
 ]
 function pickZine(s){
  const t=zineOf(s)
- if(t){s.layout=zPlan[t.plan];s.zTag=t.tag}
+ if(t){s.layout=zPlan[s.remixPlan??t.plan];s.zTag=t.tag}
+ if(s.music&&(!t||t.style<0))return
  if(!s.songEdited){
  s.music=!!t&&t.style>=0
  const sample=s.music?t:zines[24]
@@ -68,7 +85,8 @@ function geometry(l,s={}){
  let g
  if(!t)g=baseGeometry(l,s)
  else{
- const plan=(zPlan[t.plan]===l?t.plan:[0,1,2,3,7,8][l])
+ const chosenPlan=s.remixPlan??t.plan
+ const plan=(zPlan[chosenPlan]===l?chosenPlan:[0,1,2,3,7,8][l])
  const spec=spreads[plan]||Array.from({length:plan===7?4:6},(_,i)=>plan===7?[500+(i%2?58:-58),373+349*i,295,i%2?4:-4]:[283+i%2*433,398+411*Math.floor(i/2),350,i%2?3:-3])
  const height=plan===7?1720:plan===8?1580:1440
  const cells=spec.map(([cx,cy,size,a])=>{
@@ -105,6 +123,7 @@ function zBackground(c,s,g,t){
  if(!zSky[t.sky]){const bg=canvas(300,432);landscape(bg.getContext('2d'),300,432,t.sky);zSky[t.sky]=bg}
  c.save();c.imageSmoothingEnabled=false;c.drawImage(zSky[t.sky],0,0,1000,h);c.restore()
  }
+ extraPaper(c,t,g,s)
  if(t.kind==='book'){
  zBox(c,93,0,3,h,ink+'60')
  for(let y=45;y<h;y+=80){zBox(c,34,y,27,27,'#403345','',14);zBox(c,-16,y+5,68,15,'#b4afbb','#4a3e4c',8,3)}
@@ -131,12 +150,13 @@ function renderZine(c,s,g,editing){
  const frame=px?'#2b1b43':'#fffaf0',light=contrast(accent)
  c.save();zBackground(c,s,g,t)
  g.cells.forEach((b,i)=>{
+ if(activeCut(s.photo[i])&&s.photo[i].style==='free')return
  const {x,y,w,a}=b,cx=x+w/2,cy=y+w/2
  pasteAt(c,cx,cy,a,()=>{
  c.translate(-cx,-cy)
  const bar=px&&s.decor&&['os','im'].includes(kind)?49:0
  const base=px?16:kind==='press'?18:46
- c.save();c.shadowColor='#19072e52';c.shadowOffsetY=8;c.shadowBlur=px?0:12;c.shadowOffsetX=px?9:1
+ c.save();c.shadowColor='#19072e52';const unit=c.canvas.width/1000;c.shadowOffsetY=8*unit;c.shadowBlur=px?0:12*unit;c.shadowOffsetX=(px?9:1)*unit
  zBox(c,x-17,y-17-bar,w+34,w+17+bar+base,px?'#fff9ee':frame,px?frame:kind==='press'?accent:'',0,px?9:4)
  c.restore()
  if(bar){
@@ -146,9 +166,11 @@ function renderZine(c,s,g,editing){
  }
  if(s.overlay){c.save();cellPath(c,x,y,w,s.radius??4,s.shape);c.clearRect(-500,-500,2000,3000);c.restore()}
  else{
+ if(activeCut(s.photo[i])&&s.photo[i].style==='paper'){zBox(c,x,y,w,w,'#fff9f2');return}
  let img=src(s,i)
  if(editing&&(s.filter||s.beauty||s.light))img=previewImage(img)
- paintCell(c,img&&processPhoto(img,s.filter,s.light,s.beauty),s.photo[i],b,s.radius??4,s.shape,!editing)
+ if(activeCut(s.photo[i]))paintPop(c,processPhoto(img,s.filter,s.light,s.beauty),s.photo[i],b,s,g)
+ else paintCell(c,img&&processPhoto(img,s.filter,s.light,s.beauty),s.photo[i],b,s.radius??4,s.shape,!editing)
  }
  if(!s.decor)return
  if(px){
@@ -163,7 +185,7 @@ function renderZine(c,s,g,editing){
  }
  })
  })
- const press=kind==='press',headY=press?143:115,ink=s.ink||(!s.decor?contrast(s.color):kind==='night'?frames[s.frame][1]:accent)
+ const press=['press','news','pass'].includes(kind),headY=press?143:115,ink=s.ink||(!s.decor?contrast(s.color):kind==='night'||kind==='skybook'?frames[s.frame][1]:accent)
  if(s.decor){
  if(px){
  zBox(c,103,61,794,130,frame,accent,0,7)
@@ -190,7 +212,7 @@ function renderZine(c,s,g,editing){
  })
  }
  positions.forEach(([x,y,w],i)=>sticker(c,t.icons[i],x,y,w,px?0:[-17,14,-11,14][i]))
- if(kind==='pen'||kind==='night'||kind==='chat'){
+ if(kind==='pen'||kind==='night'||kind==='chat'||kind==='ink'){
  for(const [x,y,r] of [[81,477,51],[911,677,43],g.cells.length===6?[67,1114,41]:[kind==='night'?329:156,kind==='night'?1183:1138,65]]){
  pasteAt(c,x,y,13,()=>{
  c.scale(r/50,r/50)

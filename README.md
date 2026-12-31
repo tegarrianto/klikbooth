@@ -9,12 +9,27 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
-## Kedipita v7 · Diary, Pixel & Musik
+## Kedipita v8 · Stiker foto dan Padu padan
+
+Di mode **Foto**, tekan **Bingkai → Potong foto** dan pilih foto orang. Kalau sudah ada beberapa foto, pilih salah satunya. Kamu juga bisa mengetuk foto di kanvas dan memilih **Hapus latar otomatis**.
+
+- **Stiker bebas** menghilangkan latar dan melepaskan subjek dari slot foto.
+- **Keluar bingkai** menampilkan latar asli di dalam slot dengan subjek di atas tepinya. **Kertas kosong** mempertahankan alas putih.
+- Seret potongan, atur ukuran, kemiringan, warna dan tebal outline. Tekan **Kuas** untuk menghapus atau memulihkan bagian kecil. **Foto asli** membatalkan efek tanpa membuang hasil seleksi.
+- **Unduh stiker PNG** menyimpan satu potongan transparan. **Unduh** di atas menyimpan komposisi lengkap. Gunakan **Draf** untuk menyimpan foto dan hasil kuas di browser ini.
+
+Pemotong otomatis memuat model saat digunakan dan berjalan di browser. Hasil terbaik memakai potret dengan latar yang jelas berbeda. Rambut, jari, orang di kejauhan, dan latar ramai mungkin butuh koreksi. Model memisahkan orang sebagai satu bagian. Untuk benda, gunakan kuas manual.
+
+Buka **Padu padan** dari Bingkai atau Desain untuk memasangkan tema apa pun dengan kartu musik, selotip, dekorasi pixel, doodle dan chat. Susunan foto khusus tersedia pada 48 tema Diary, Poster, Worlds, Desktop, Mixtape, 8-bit, Studio dan Zine. Tekan **Terapkan** setelah melihat pratinjau.
+
+## Diary, Pixel & Musik
 
 Tekan **Scrapbook**, **Pixel**, atau **Musik** di tab Bingkai. Tiap tema baru punya susunan foto sendiri. Ketuk tanda tambah untuk mengisi slot, lalu geser foto untuk mengatur potongannya. Ganti jumlah foto lewat **Tata letak**. Foto di luar jumlah slot tetap ada di sesi dan muncul lagi saat jumlah slot ditambah.
 
 | Koleksi | Tema |
 | --- | --- |
+| [Scrapbook · Studio](https://tegarrianto.github.io/klikbooth/?koleksi=kolase) | Memo Pop, Orbit Club, Airmail, Latte Log, Seafoam, Dream Vault |
+| [Scrapbook · Zine](https://tegarrianto.github.io/klikbooth/?koleksi=zine) | City Rush, Green Room, Moodboard, Night Pass, Doodle Lab, Toko Pita |
 | [Scrapbook · Diary](https://tegarrianto.github.io/klikbooth/?koleksi=diary) | Sore Sore, Dear Me, Blue Notes, Matcha Trip, Cat Nap, Kabar Baik |
 | [Scrapbook · Poster](https://tegarrianto.github.io/klikbooth/?koleksi=poster) | Overtime, Loud Cut, Kota Kita, Pop Soda, Roll 08, Hotline |
 | [Pixel · Worlds](https://tegarrianto.github.io/klikbooth/?koleksi=pixel) | Sunset Run, Cloud Hop, Star Catch, Kebun Mini, Deep Save, Magic Loot |
@@ -56,7 +71,7 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 138 bingkai dalam 23 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 150 bingkai dalam 25 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
 | Stiker | 198 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, 20 pilihan font dengan pratinjau, warna dan garis luar |
@@ -87,6 +102,8 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **studio.js** mengatur desain, lapisan, koleksi dan link berbagi.
 - **style.css** dan **arcade.css** mengatur tampilan responsif dan cetak.
 - **scrapbook.js** mengatur kolase, tipografi guntingan, dan ekspor lapisan transparan.
+- **cut.js** dan **cut-worker.js** mengatur pemotong orang, kuas, dan ekspor PNG.
+- **mix.js** menangani Padu padan, dekorasi tambahan, dan pratinjau gabungan.
 - **zine.js** mengatur posisi dan rotasi slot, tema baru, serta kartu musik.
 - **pixel.js** mengatur stiker pixel, slot kosong, dan pilihan font.
 - **world.js** menggambar lanskap pixel di luar kanvas foto.
@@ -97,6 +114,7 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 
 ## Kredit
 
+- [TensorFlow.js 4.22.0](https://github.com/tensorflow/tfjs) dan [MediaPipe Selfie Segmentation General v1](https://tfhub.dev/mediapipe/tfjs-model/selfie_segmentation/general/1) untuk memisahkan orang dari latar. Lisensi Apache 2.0 di tensorflow-LICENSE.txt.
 - [face-api.js 0.22.2](https://github.com/justadudewhohacks/face-api.js) dengan Tiny Face Detector dan Face Landmark 68 Tiny untuk penempatan aksesori. Lisensi MIT disertakan.
 - [gifenc 1.0.3](https://github.com/mattdesl/gifenc) untuk enkode GIF. Lisensi MIT disertakan.
 - [Twemoji 16.0.1](https://github.com/jdecked/twemoji/tree/v16.0.1) oleh Twitter, Inc. dan kontributor, berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ilustrasi dipilih, disesuaikan ukurannya dan diberi garis tepi.

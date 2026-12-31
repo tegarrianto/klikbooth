@@ -98,3 +98,25 @@ main{gap:21px}.lives{display:flex;margin-left:5px}
 .songBox small{line-height:1.4;color:#e8d1f1}
 @media(max-width:380px){.quickZine .link{font-size:15px}}
 .zTag{display:grid;gap:7px;font-size:14px;font-weight:700}
+.mixer .link,.openMix.link{background:#3e2b59;color:#ffdf8f;border:1px solid #936687;padding:8px;min-height:39px}
+.openMix:before{content:'✦';color:#ffaac9}
+.cutLink:before{content:'✂';font-size:20px}
+#cutList canvas{width:100%;border:2px solid #ffb6d4;border-radius:7px}
+.cutTools{border:1px solid #926887;padding:12px;background:#392947;border-radius:9px}
+.cutTools small,.maskBrush small{line-height:1.46;color:#e1cfee}
+.cutTools .primary,.cutTools .choice,.maskBrush .choice{font-size:14px;height:43px;padding:6px 12px}
+.cutTools select{min-width:0;flex:1;font-size:14px}
+.maskBrush,.mixSheet,.mixBody,#mixSong,#mixLayout{display:grid;gap:12px;min-width:0}
+#maskCanvas{max-width:100%;max-height:49svh;justify-self:center;touch-action:none;cursor:crosshair}
+#brushWidth{width:73%}
+#brushRow [aria-pressed=true],#mixDecals [aria-pressed=true]{color:#301b3f;background:#ffb2cf;border-color:#ffdf8f}
+.mixSheet{grid-template-rows:auto minmax(0,1fr) auto;max-height:73svh}
+.mixBody{overflow:auto;padding:2px 5px 2px 0;grid-auto-rows:max-content}
+.mixView{background-color:#211a34;background-image:radial-gradient(#73628c 1px,transparent 1px);background-size:15px 15px;display:grid;place-items:center;padding:10px;border-radius:8px}
+#mixPreview{max-height:25svh;max-width:100%;box-shadow:0 3px 8px #170d29}
+#mixSong[hidden],#mixLayout[hidden]{display:none}
+#mixSong,#mixLayout{gap:7px}
+#mixSong textarea{background:#1c1730;color:#fff0ef;padding:9px;font:500 16px DM;border:1px solid #9173a5;border-radius:7px;resize:vertical;width:100%}
+#mixDecals{display:grid;gap:5px;grid-template-columns:repeat(4,1fr)}
+#mixDecals .choice{font-size:14px;height:40px;padding:3px}
+@media(max-width:390px){.cutTools .choice,.cutTools .primary{font-size:13px;padding:4px 8px}.maskBrush .choice{font-size:12px;padding-inline:5px}}

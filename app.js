@@ -23,7 +23,7 @@ const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
 const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
-const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132]]).get(new URLSearchParams(location.search).get('koleksi'))??78
+const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132],['kolase',138],['zine',144]]).get(new URLSearchParams(location.search).get('koleksi'))??78
 function startState(){let s=initial();chooseFrame(s,entryFrame);return s}
 let state=startState(),tab='Bingkai',page=Math.floor(entryFrame/6),chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],messageTimer
 const clone=s=>({...s,photo:s.photo.map(p=>({...p})),items:s.items.map(p=>({...p}))})
@@ -90,7 +90,7 @@ function render(el,s,width,editing=false){
  for(const cell of g.cells){
  c.save();cellPath(c,cell.x,cell.y,cell.w,s.radius??10,s.shape);c.clearRect(0,0,1000,g.height);c.restore()
  }
- }else g.cells.forEach((cell,i)=>{let im=src(s,i);if(editing&&(s.filter||s.beauty||s.light))im=previewImage(im);paintCell(c,im&&processPhoto(im,s.filter,s.light,s.beauty),s.photo[i],cell,s.radius??([2,8,11,17].includes(s.frame)?0:10),s.shape,!editing)})
+ }else g.cells.forEach((cell,i)=>{if(activeCut(s.photo[i])&&s.photo[i].style!=='pop'){if(s.photo[i].style==='paper')zBox(c,cell.x,cell.y,cell.w,cell.w,'#fff9f2');return}let im=src(s,i);if(editing&&(s.filter||s.beauty||s.light))im=previewImage(im);if(activeCut(s.photo[i]))return paintPop(c,processPhoto(im,s.filter,s.light,s.beauty),s.photo[i],cell,s,g);paintCell(c,im&&processPhoto(im,s.filter,s.light,s.beauty),s.photo[i],cell,s.radius??([2,8,11,17].includes(s.frame)?0:10),s.shape,!editing)})
  if(theme)paperFront(c,s,g,theme)
  else {
  decorations(c,s,g)
@@ -99,10 +99,12 @@ function render(el,s,width,editing=false){
  if(s.stamp){c.font='700 30px DM';c.fillText(s.stamp,500,g.height-32,570)}
  }
  }
+ showCuts(c,s,g,editing)
+ mixDecor(c,s,g)
  if(s.music)drawSong(c,s,g)
  g=full
  s.items.forEach((p,i)=>{let y=p.y*g.height;if(p.id==='label')paintLabel(c,p,y);else sticker(c,p.id,p.x,y,p.w,p.angle);if(editing&&chosen===i){c.save();c.translate(p.x,y);c.rotate(p.angle*Math.PI/180);c.lineWidth=5;c.strokeStyle='white';c.setLineDash([12,7]);let fh=labelHeight(p);c.strokeRect(-p.w/2,-fh/2,p.w,fh);c.restore()}})
- if(editing&&g.cells[slot]){let {x,y,w,a}=g.cells[slot];c.save();c.translate(x+w/2,y+w/2);c.rotate((a||0)*Math.PI/180);c.translate(-x-w/2,-y-w/2);c.lineWidth=6;c.strokeStyle='white';c.setLineDash([16,9]);c.strokeRect(x+3,y+3,w-6,w-6);c.restore()}
+ if(editing&&g.cells[slot]&&!activeCut(s.photo[slot])){let {x,y,w,a}=g.cells[slot];c.save();c.translate(x+w/2,y+w/2);c.rotate((a||0)*Math.PI/180);c.translate(-x-w/2,-y-w/2);c.lineWidth=6;c.strokeStyle='white';c.setLineDash([16,9]);c.strokeRect(x+3,y+3,w-6,w-6);c.restore()}
 }
 function fit(){
  let {width:w,height:h}=view.getBoundingClientRect(),mobile=innerWidth<=900,ratio=geom().height/1000
@@ -112,9 +114,9 @@ function fit(){
  print.style.width=size+'px';print.style.height=size*ratio+'px';print.style.transform='translate('+pan.x+'px,'+(pan.y+(mobile?1:0))+'px)'
  $('percent').textContent=Math.round(zoom*100)+'%';$('less').disabled=zoom<=.5;$('more').disabled=zoom>=2
 }
-function draw(){view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.length===0);renderPreview();$('undo').disabled=!before.length;$('redo').disabled=!after.length}
+function draw(){view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.length===0&&!state.photo.some(activeCut));renderPreview();$('undo').disabled=!before.length;$('redo').disabled=!after.length}
 function refresh(){fit();syncMode();draw();controls()}
-function zoomTo(z){zoom=Math.min(2,Math.max(.5,z));pan={x:0,y:0};view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.length===0);fit()}
+function zoomTo(z){zoom=Math.min(2,Math.max(.5,z));pan={x:0,y:0};view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.length===0&&!state.photo.some(activeCut));fit()}
 $('more').onclick=()=>zoomTo(zoom+.25);$('less').onclick=()=>zoomTo(zoom-.25);$('percent').onclick=()=>zoomTo(1)
 function expand(){let full=$('stage').classList.toggle('full');$('expand').innerHTML=icon(full?'close':'expand');$('expand').ariaLabel=$('expand').title=full?'Tutup layar penuh':'Layar penuh';fit()}
 $('expand').onclick=expand
@@ -124,7 +126,8 @@ const clamp=(v,max=1,min=-max)=>Math.max(min,Math.min(max,v))
 view.onpointerdown=e=>{
  if(e.button!==0||drag)return
  let {x,y}=coord(e),g=geom(),i=state.items.findLastIndex(p=>hitObject(p,x-p.x,y-p.y*g.height))
- let k=g.cells.findLastIndex(b=>inPrint(b,x,y))
+ let k=hitCut(state,g,x,y)
+ if(k<0)k=g.cells.findLastIndex((b,j)=>inPrint(b,x,y)&&(!activeCut(state.photo[j])||state.photo[j].style!=='free'||state.mode))
  drag={x,y,i,k,cx:e.clientX,cy:e.clientY,px:pan.x,py:pan.y,moved:false,old:clone(state)}
  view.setPointerCapture(e.pointerId)
 }
@@ -136,6 +139,12 @@ view.onpointermove=e=>{
  if(d.i>=0){
  if(!d.moved){record();chosen=d.i;slot=-1;tab='Stiker'}
  let p=state.items[d.i],old=d.old.items[d.i];p.x=clamp(old.x+x-d.x,1000,0);p.y=clamp(old.y+(y-d.y)/g.height,1,0);draw()
+ }else if(!state.mode&&d.k>=0&&activeCut(state.photo[d.k])){
+ const p=state.photo[d.k],b=g.cells[d.k],o=cutPose(d.old.photo[d.k],b,g)
+ if(!d.moved){record();slot=d.k;chosen=-1}
+ p.moveX=(clamp(o.x+x-d.x,970,30)-b.x-b.w/2)/1000
+ p.moveY=(clamp(o.y+y-d.y, g.contentH-30,30)-b.y-b.w/2)/g.contentH
+ draw()
  }else if(!state.mode&&d.k>=0&&src(state,d.k)&&(zoom<=1||slot===d.k)){
  let p=state.photo[d.k],img=src(state,d.k),old=d.old.photo[d.k],side=g.cells[d.k].w,r=img.width/img.height
  if(p.rot%180)r=1/r
@@ -177,6 +186,7 @@ function slider(label,val,min,max,unit,cb){
  input.oninput=()=>{if(!editing)record();editing=true;cb(+input.value);el.querySelector('.meta').textContent=input.value+unit;draw()};input.onchange=()=>editing=false;panel.append(el)
 }
 function controls(){
+ if(cutting&&state.photo[slot]!==cutting.p)cutting.stop()
  tabs.forEach(t=>{let b=$('tab'+t);b.classList.toggle('active',tab===t&&slot<0);b.setAttribute('aria-pressed',b.classList.contains('active'))})
  panel.innerHTML=''
  if(slot>=0)return editPhoto()
@@ -244,11 +254,13 @@ function editPhoto(){
  let p=state.photo[slot]
  panel.innerHTML='<div class="row"><h3>Foto '+(slot+1)+'</h3><button class="small" id="done">'+icon('check')+'Selesai</button></div><div class="row"><button id="replace" class="choice wide">'+icon('image')+'Ganti foto</button><button class="choice wide" id="retake">'+icon('camera')+'Jepret</button></div><p>Perbesar lalu geser foto di bingkai untuk mengatur posisinya.</p>'
  $('done').onclick=()=>{slot=-1;refresh()};$('replace').onclick=()=>pick(slot);$('retake').onclick=()=>camera(slot)
- slider('Perbesar foto',Math.round(p.z*100),100,350,'%',v=>p.z=v/100)
+ if(activeCut(p))panel.querySelector('p').remove()
+ cutTools(p)
+ if(!activeCut(p))slider('Perbesar foto',Math.round(p.z*100),100,350,'%',v=>p.z=v/100)
  panel.insertAdjacentHTML('beforeend','<div class="row"><button id="rotate" class="choice wide">'+icon('reset')+'Putar</button><button id="flip" class="choice wide">'+icon('flip')+'Cermin</button></div><button class="choice" id="center">Atur ulang posisi</button>')
  $('rotate').onclick=()=>commit(()=>{p.rot=(p.rot+90)%360;p.x=p.y=0});$('flip').onclick=()=>commit(()=>p.flip=!p.flip)
- $('center').onclick=()=>commit(()=>Object.assign(p,blank(),{img:p.img}))
- addFitButton();if(state.user){swapPanel();panel.insertAdjacentHTML('beforeend','<button class="dangerText small" id="erase">'+icon('trash')+'Hapus foto</button>');$('erase').onclick=()=>commit(()=>{state.photo[slot]=blank();slot=-1})}
+ $('center').onclick=()=>commit(()=>Object.assign(p,blank(),{img:p.img,moveX:0,moveY:0,tilt:0,cutScale:1.18}))
+ if(!activeCut(p))addFitButton();if(state.user){swapPanel();panel.insertAdjacentHTML('beforeend','<button class="dangerText small" id="erase">'+icon('trash')+'Hapus foto</button>');$('erase').onclick=()=>commit(()=>{state.photo[slot]=blank();slot=-1})}
 }
 function dialog(title,html){$('title').textContent=title;$('body').innerHTML=html;modal.showModal()}
 $('close').onclick=()=>modal.close()
@@ -259,7 +271,7 @@ $('reset').onclick=()=>{
  $('cancel').onclick=()=>modal.close();$('confirm').onclick=()=>{modal.close();clearLink();currentDraft=null;playing=true;phase=0;speed=1;$('rate').value='1';selectSet='Pixel';findSticker='';state=startState();before=[];after=[];page=Math.floor(entryFrame/6);slot=chosen=-1;tab='Bingkai';zoomTo(1);refresh()}
 }
 let target=-1
-function pick(index=-1){target=index;$('file').multiple=index<0;$('file').click()}
+function pick(index=-1){target=index;$('file').multiple=index===-1;$('file').click()}
 $('upload').onclick=()=>pick()
 function photoCanvas(img){
  let w=img.videoWidth||img.naturalWidth||img.width,h=img.videoHeight||img.naturalHeight||img.height
@@ -281,12 +293,14 @@ function addImages(images,index){
  if(rem)notify('Sisa '+rem+' foto. Ketuk kotak kosong untuk mengisinya.')
 }
 async function uploadFiles(files,index){
+ const directCut=index===-2;if(directCut)index=0
  let pictures=[],failed=0,max=state.mode?20:index<0?count():1
  for(let file of files.slice(0,max)){
  let url=URL.createObjectURL(file),img=new Image()
  try{img.src=url;await img.decode();pictures.push(state.mode?squareFrame(img,640,false):photoCanvas(img))}catch{failed++}finally{URL.revokeObjectURL(url)}
  }
  if(!state.mode&&pictures.length>1&&index<0)reviewPhotos(pictures);else addImages(pictures,index)
+ if(directCut&&pictures.length&&!state.mode){slot=0;refresh();removeBackground(state.photo[0]);reveal()}
  if(failed)notify('Ada foto yang tidak terbaca. Coba JPG atau PNG.')
  else if(files.length>max)notify('Hanya '+max+' foto pertama yang dimasukkan sesuai tata letak.')
 }

@@ -270,16 +270,20 @@ function paperFields(){
 }
 function paperTools(){
  const row=document.createElement('div');row.className='paperBar quickZine'
- for(const [label,index] of [['Scrapbook',17],['Pixel',19],['Musik',21]]){
+ for(const [label,index] of [['Scrapbook',23],['Pixel',19],['Musik',21]]){
  const b=button(label,()=>{commit(()=>{page=index;chooseFrame(state,6*page);slot=chosen=-1;zoomTo(1)});reveal()},null,'link')
- b.setAttribute('aria-pressed',page===index||page===index+1)
+ b.setAttribute('aria-pressed',page===index||page===index+1||(index===23&&[17,18,14,15,16].includes(page)))
  row.append(b)
  }
  $('layouts').parentElement.after(row)
+ const mix=document.createElement('div');mix.className='paperBar mixer'
+ if(!state.mode)mix.append(button('Potong foto',cutSelector,null,'link cutLink'))
+ mix.append(mixButton())
+ row.after(mix)
  if(paperOf(state)||zineOf(state)||state.music){
  const edit=document.createElement('div');edit.className='paperBar'
  edit.append(button(state.music?'Edit lagu':'Edit tulisan',()=>{tab='Teks';controls();panel.scrollTop=0;reveal()},'Teks','link'),button('PNG transparan',paperExport,'download','link'))
- row.after(edit)
+ mix.after(edit)
  }
 }
 function paperExport(){
