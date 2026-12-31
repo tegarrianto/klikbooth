@@ -196,7 +196,7 @@ function renderZine(c,s,g,editing){
  c.beginPath();c.moveTo(241,187);c.quadraticCurveTo(460,167,769,189);c.strokeStyle=accent;c.lineWidth=6;c.stroke()
  }
  }
- zText(c,s.text,500,px&&s.decor?128:headY,press?895:686,s.size*(press?1.49:kind==='night'||kind==='book'?1.24:1),px&&s.decor&&!s.ink&&light==='#fffaf1'?'#fff0c8':ink,fonts[s.font])
+ letterLine(c,s,s.text,500,px&&s.decor?128:headY,press?895:686,s.size*(press?1.49:kind==='night'||kind==='book'?1.24:1),px&&s.decor&&!s.ink&&light==='#fffaf1'?'#fff0c8':ink)
  if(s.decor){
  let positions=press?[[87,310,142],[900,h-252,152],[169,h-330,132],[873,350,135]]:
  [[102,138,144],[884,176,152],[126,h-176,178],[864,h-145,191]]

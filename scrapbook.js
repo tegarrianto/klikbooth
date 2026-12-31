@@ -237,7 +237,7 @@ function paperFront(c,s,g,t){
  paperType(c,letters.slice(at).join('').trim(),500,151,695,size,t,k+s.mix+3,s.ink)
  }
  }
- else{c.fillStyle=s.ink||contrast(s.color);c.font='700 '+s.size*1.23+'px '+fonts[s.font];c.fillText(title,500,titleY,650)}
+ else{c.fillStyle=s.ink||contrast(s.color);letterLine(c,s,title,500,titleY,650,s.size*1.23,c.fillStyle)}
  if(s.note)tag(448,b+76,s.year?411:472,86,s.note,[-3,2,-1,3,-4,1][k%6],ivory,'F18')
  if(s.year)paperType(c,s.year,s.note?699:500,b+(s.note?136:103),s.note?277:475,s.note?83:119,t,k+4+s.mix)
  if(s.stamp){c.fillStyle=contrast(s.color);c.font='700 29px DM';c.fillText(s.stamp,500,g.height-30,480)}
@@ -263,9 +263,9 @@ function paperFields(){
  field.onblur=()=>editing=false
  }
  $('cutToggle').checked=state.cutout
- $('cutToggle').onchange=e=>commit(()=>state.cutout=e.target.checked)
- $('remix').onclick=()=>commit(()=>{state.cutout=true;state.mix=(state.mix+1)%72})
- $('fontBox').parentNode.querySelector('h3').textContent=state.cutout?'Font biasa · 20':'Jenis huruf · 20'
+ $('cutToggle').onchange=e=>commit(()=>{state.cutout=e.target.checked;state.letter=0})
+ $('remix').onclick=()=>commit(()=>{state.cutout=true;state.letter=0;state.mix=(state.mix+1)%72})
+ $('fontBox').parentNode.querySelector('h3').textContent='Jenis huruf · '+fonts.length
  $('caption').parentNode.querySelector('h3').textContent='Judul kolase'
 }
 function paperTools(){

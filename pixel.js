@@ -55,17 +55,7 @@ function emptyCell(c,x,y,w,mini){
  }
  c.restore()
 }
-const familyNames=['Caveat','DM Sans','Georgia','Mono','Pixelify','Silkscreen','Press Start','VT323','Jersey 10','Tiny5','Bangers','Pacifico','Cherry Bomb','Lobster','Satisfy','Marker','Playfair','Oswald','Elite','Fredoka']
-function fontGrid(parent,selected,apply){
- let box=document.createElement('div');box.className='fontGrid'
- for(let i of [4,5,6,7,8,9,12,10,19,11,13,14,15,16,17,18,0,1,2,3]){
- let b=button(familyNames[i],()=>{let y=box.scrollTop;apply(i);let next=panel.querySelector('.fontGrid');if(next)next.scrollTop=y},null,'fontOption')
- b.style.fontFamily=fonts[i];b.style.fontSize=([5,6].includes(i)?11:[7,8].includes(i)?26:19)+'px'
- b.setAttribute('aria-pressed',selected===i);box.append(b)
- }
- parent.append(box)
- requestAnimationFrame(()=>{const b=box.querySelector('[aria-pressed=true]');if(b&&box.isConnected&&box.scrollTop===0&&b.offsetTop+b.offsetHeight>box.clientHeight)box.scrollTop=b.offsetTop})
-}
+const familyNames=['Caveat','DM Sans','Georgia','Mono','Pixelify','Silkscreen','Press Start','VT323','Jersey 10','Tiny5','Bangers','Pacifico','Cherry Bomb','Lobster','Satisfy','Marker','Playfair','Oswald','Elite','Fredoka',...newFaces]
 const skyCanvas=$('sky'),worldNames=['Senja','Siang','Malam']
 let world=0
 try{world=Number(localStorage.getItem('kedipita.world'))||0;if(!worldNames[world])world=0}catch{}

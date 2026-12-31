@@ -120,3 +120,18 @@ main{gap:21px}.lives{display:flex;margin-left:5px}
 #mixDecals{display:grid;gap:5px;grid-template-columns:repeat(4,1fr)}
 #mixDecals .choice{font-size:14px;height:40px;padding:3px}
 @media(max-width:390px){.cutTools .choice,.cutTools .primary{font-size:13px;padding:4px 8px}.maskBrush .choice{font-size:12px;padding-inline:5px}}
+.letterMenu{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.faceGroups,.paperStyles{display:flex;gap:5px;align-items:stretch}
+.faceGroups{border-bottom:1px solid #685079;gap:0}
+.fontTab,.letterOption{font-size:13px;min-width:0;font-weight:700;color:#dbcbea;padding:7px 3px;flex:1}
+.fontTab:first-child{flex:1.42}
+.fontTab[aria-pressed=true]{color:#ffb4d1;background:#4b334f;border-bottom:3px solid #ff9dcc;border-radius:5px 5px 0 0}
+.letterOption,.letterMenu .fontOption{flex-direction:column;gap:1px;font:600 12px DM,sans-serif;color:#e3d5f0;min-width:0;border-radius:7px}
+.letterOption{background:#39284b;border:1px solid #69547a}
+.letterOption[aria-pressed=true]{background:#533456;color:#ffcae2;border-color:#ffa1c9}
+.letterOption canvas{max-width:100%;width:68px}
+.letterMenu .fontGrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:218px}
+.letterMenu .fontOption{height:68px;padding:3px 3px 6px;overflow:hidden;font-size:12px}
+.letterMenu .fontOption canvas{width:100%;max-width:174px}
+.letterMenu .fontOption[aria-label="Covered By Your Grace"]{font-size:11px}
+@media(max-width:380px){.letterMenu .fontOption[aria-label="Covered By Your Grace"]{font-size:10px}.fontTab{font-size:12px}}

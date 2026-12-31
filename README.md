@@ -9,7 +9,17 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
-## Kedipita v8 · Stiker foto dan Padu padan
+## Kedipita v9 · Font scrapbook
+
+Buka **Teks** lalu ketik judul atau pilih **Tambah teks bebas**. Lihat contoh tulisanmu di 40 pilihan font dalam empat kelompok, **Scrapbook**, **Tangan**, **Pixel**, dan **Lainnya**. Tiap teks bebas bisa menggunakan kombinasi sendiri.
+
+- **Barriecito + Gunting** untuk potongan majalah warna-warni.
+- **Courier Prime + Koran** untuk judul bergaya mesin tik.
+- **Kalam + Pita** untuk catatan tangan di sobekan kertas.
+
+Pilih **Polos** untuk melepas efek kertas dan mempertahankan font.
+
+## Stiker foto dan Padu padan
 
 Di mode **Foto**, tekan **Bingkai → Potong foto** dan pilih foto orang. Kalau sudah ada beberapa foto, pilih salah satunya. Kamu juga bisa mengetuk foto di kanvas dan memilih **Hapus latar otomatis**.
 
@@ -49,7 +59,7 @@ Pilih koleksi Kolase di menu bingkai atau cari “scrapbook” di galeri.
 | Jalan | Air Mail, Tide Club, Campfire, Flower Shop, Dog Park, Book Club |
 | Jajan | Kopi Susu, Matcha, Berry Jam, Slice Club, Ramen Bar, Sundae |
 
-- **Edit tulisan** untuk mengganti judul, catatan kecil, dan tahun. Gunakan **Acak huruf** untuk mengubah kombinasi potongan kertas atau pilih salah satu dari 20 font biasa.
+- **Edit tulisan** untuk mengganti judul, catatan kecil, dan tahun. Gunakan **Acak huruf** untuk mengubah kombinasi potongan kertas atau pilih salah satu dari 40 font.
 - **PNG transparan** mengunduh lapisan bingkai tanpa foto. Taruh foto di bawah lapisan ini di editor lain.
 - **Desain → Bagikan** menghasilkan tautan agar teman bisa mengisi bingkai dengan foto mereka sendiri.
 - **Unduh** menyimpan hasil yang sudah berisi foto.
@@ -74,7 +84,7 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 | Bingkai | 150 bingkai dalam 25 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
 | Stiker | 198 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
-| Teks | Judul bingkai, teks bebas, 20 pilihan font dengan pratinjau, warna dan garis luar |
+| Teks | Judul bingkai, teks bebas, 40 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 
 ## Aksesori otomatis
@@ -105,7 +115,8 @@ Buka http://localhost:8000. Kamera membutuhkan izin browser dan HTTPS atau local
 - **cut.js** dan **cut-worker.js** mengatur pemotong orang, kuas, dan ekspor PNG.
 - **mix.js** menangani Padu padan, dekorasi tambahan, dan pratinjau gabungan.
 - **zine.js** mengatur posisi dan rotasi slot, tema baru, serta kartu musik.
-- **pixel.js** mengatur stiker pixel, slot kosong, dan pilihan font.
+- **pixel.js** mengatur stiker pixel dan slot kosong.
+- **lettering.js** mengatur pilihan font, pratinjau tulisan, dan efek kertas.
 - **world.js** menggambar lanskap pixel di luar kanvas foto.
 - **kedipita.js** menangani urutan foto, draf lokal, ilustrasi Kedip Biru, dan pilihan ukuran hasil.
 - **booth.js** mengelola pemutaran, efek wajah, galeri dan mode rekam.

@@ -20,7 +20,7 @@ const paths={
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('i').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
-const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka'],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
+const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka',...newFaces.map((_,i)=>'F'+(i+20))],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
 const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132],['kolase',138],['zine',144]]).get(new URLSearchParams(location.search).get('koleksi'))??78
@@ -95,7 +95,7 @@ function render(el,s,width,editing=false){
  else {
  decorations(c,s,g)
  c.fillStyle=s.ink||contrast(s.end||s.color);c.textAlign='center';c.textBaseline='middle';c.font='700 '+s.size+'px '+fonts[s.font]
- c.fillText(s.text,500,g.height-g.foot*.51-(s.stamp?22:0),s.decor&&[0,24].includes(s.frame)?450:s.frame>=78&&s.decor?536:650)
+ letterLine(c,s,s.text,500,g.height-g.foot*.51-(s.stamp?22:0),s.decor&&[0,24].includes(s.frame)?450:s.frame>=78&&s.decor?536:650,s.size,c.fillStyle)
  if(s.stamp){c.font='700 30px DM';c.fillText(s.stamp,500,g.height-32,570)}
  }
  }
@@ -221,14 +221,14 @@ function framesPanel(){
  colors(state.color,v=>state.color=v)
 }
 function textPanel(){
- panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf · 20</h3><div id="fontBox"></div></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
+ panel.innerHTML='<div class="block"><h3>Teks bingkai</h3><input id="caption" aria-label="Teks bingkai" type="text" maxlength="50" placeholder="Tulis sesuatu…"></div><div class="block"><h3>Jenis huruf · '+fonts.length+'</h3><div id="fontBox"></div></div><div class="block" id="colors"><h3>Warna teks</h3></div>'
  $('caption').value=state.text;let typing=false;$('caption').oninput=e=>{if(!typing)record();typing=true;state.custom=true;state.text=e.target.value;draw()};$('caption').onblur=()=>typing=false
  if(paperOf(state))paperFields()
  songControls()
  fontGrid($('fontBox'),paperOf(state)&&state.cutout?-1:state.font,i=>commit(()=>{state.font=i;state.custom=true;if(paperOf(state))state.cutout=false}))
  colors(state.ink||contrast(state.end||state.color),v=>{state.ink=v;state.custom=true})
  slider('Ukuran teks',state.size,30,115,'',v=>{state.size=v;state.custom=true})
- let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
+ let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',letter:0,zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
 }
 function stickerPanel(){
  panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">198 stiker</span></div>'
@@ -391,4 +391,4 @@ document.addEventListener('keydown',e=>{
 async function init(){
  await Promise.allSettled([preloadIcons(),...fonts.map(f=>document.fonts.load('700 64px '+f))])
 }
-window.addEventListener('DOMContentLoaded',()=>{openLinkedDesign();refresh();init().then(()=>{draw();if(tab==='Bingkai'&&slot<0)controls()})})
+window.addEventListener('DOMContentLoaded',()=>{openLinkedDesign();refresh();init().then(()=>{draw();refreshSamples();if(tab==='Bingkai'&&slot<0)controls()})})
