@@ -87,7 +87,7 @@ main{gap:21px}.lives{display:flex;margin-left:5px}
 @media(max-width:380px){.paperBar .link{padding:5px 4px;font-size:13px;gap:4px}.paperFields #remix{font-size:12px}.paperFields .row{gap:4px}.paperFields #remix svg{width:15px}}
 .quickZine .link{justify-content:center;min-width:0;padding-inline:3px;color:#ffe5ae;font:700 17px var(--pixel)}
 .quickZine .link[aria-pressed=true]{background:#ffd282;color:#382245;border-color:#fff6dd;box-shadow:inset 0 -3px #e79970}
-.quickZine .link:nth-child(3):before{content:"♫";font:700 16px Georgia}
+.quickZine .link:nth-child(4):before{content:"♫";font:700 16px Georgia}
 .songBox{border:1px solid #80578e;padding:12px;background:#402e53;border-radius:10px}
 .songBox label{font-size:14px;font-weight:700}
 .songBox label.row{font-size:16px}
@@ -200,3 +200,53 @@ footer button{color:var(--soft);font:600 14px DM;padding:8px 5px}
 @media(max-width:390px){.mvbar:before{font-size:14px}.mvbar{gap:4px}.mvbtn{font-size:12px;padding:5px 7px}}
 
 .faceGroups{flex-wrap:wrap}.faceGroups button{min-width:29%}.mvbar .mvbtn{display:flex;align-items:center}.mvbar{flex-wrap:wrap}
+
+/* Keep the native collection picker usable even with long series names. */
+.packPicker{position:relative;flex:1;min-width:0;display:flex;align-items:center;min-height:44px;gap:6px;color:var(--gold);font:700 17px/1.2 var(--pixel);overflow-wrap:anywhere}
+.packPicker small{display:block;color:var(--muted);font:700 12px/1.4 DM,sans-serif}
+.packPicker:after{content:'';flex:none;width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-2px) rotate(45deg);margin-inline:3px 5px}
+.packPicker:focus-within{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+#panel .packPicker #pack{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:pointer;font:16px DM,sans-serif}
+.packPicker+.pages{flex:none;gap:6px}
+.packPicker+.pages button{width:36px;height:38px}
+#panel{min-width:0;container-type:inline-size}
+.paperBar .link{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;min-height:42px}
+.quickZine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.quickZine .link{font-size:16px;gap:4px;padding:6px 2px}
+@container (min-width:365px){
+ .quickZine{grid-template-columns:1.05fr 1.44fr .86fr 1.06fr}
+ .quickZine .link{font-size:15px}
+}
+@container (max-width:320px){
+ .mvbar{gap:5px}
+ .mvbar:before{font-size:14px}
+ .mvbar .mvbtn{gap:3px;padding:6px 7px}
+ .mvbar .mvbtn svg{margin:0}
+ .packPicker{font-size:16px}
+ .paperBar:not(.quickZine) .link{font-size:13px;gap:4px;padding:5px 4px}
+}
+@container (max-width:285px){
+ .mvbar:before{display:none}
+ .mvbar .mvbtn{flex:1}
+ .packPicker+.pages{gap:4px}
+ .packPicker+.pages button{width:32px}
+ .allFrames{font-size:12px}
+ #layouts{gap:4px}
+}
+.mvbar .mvbtn{min-height:40px}
+@media(max-width:900px) and (min-height:650px){
+ /* The preview, capture controls and both tool rows share a single top offset. */
+ main{--preview-h:clamp(280px,43svh,520px);--capture-h:47px;--capture-gap:15px;--tools-y:calc(var(--preview-h) + var(--capture-h) + var(--capture-gap) + 20px);--tabs-h:54px}
+ #stage:not(.full){height:var(--preview-h)}
+ .booth{gap:var(--capture-gap)}
+ .actions button{height:var(--capture-h)}
+ aside{overflow:clip}
+ #tabs{position:sticky;top:var(--tools-y);height:var(--tabs-h);z-index:2}
+ #tabs button{height:100%;gap:2px}
+ #tabs svg{width:19px;height:19px}
+ #panel{--inset:var(--pad);padding:0 var(--inset) var(--inset)}
+ #panel:not(:has(.mvbar)){padding-top:var(--inset)}
+ .mvbar{position:sticky;top:calc(var(--tools-y) + var(--tabs-h));z-index:2;margin:0 calc(-1 * var(--inset)) -6px;padding:7px var(--inset);background:var(--box);border-bottom:1px solid var(--line)}
+ #panel :is(button,input,select,textarea){scroll-margin-top:calc(var(--tools-y) + var(--tabs-h) + 64px)}
+}
+@media(max-width:390px) and (min-height:650px){#panel{--inset:15px}}

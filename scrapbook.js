@@ -273,7 +273,8 @@ function paperTools(){
  const row=document.createElement('div');row.className='paperBar quickZine'
  for(const [label,index] of [['Memory',29],['Scrapbook',23],['Pixel',19],['Musik',21]]){
  const b=button(label,()=>{commit(()=>{page=index;chooseFrame(state,6*page);slot=chosen=-1;zoomTo(1)});reveal()},null,'link')
- b.setAttribute('aria-pressed',page===index||page===index+1||(index===23&&[17,18,14,15,16].includes(page)))
+ const active=index===29?page>=29:index===23?[14,15,16,17,18,23,24,25,26,27,28].includes(page):index===19?[6,13,19,20].includes(page):[21,22].includes(page)
+ b.setAttribute('aria-pressed',active)
  row.append(b)
  }
  $('layouts').parentElement.after(row)

@@ -52,6 +52,19 @@ function cycle(now){
 requestAnimationFrame(cycle)
 function initPack(){
  const pack=$('pack')
+ // Keep native selection, with a wrapping caption for the current collection.
+ const holder=document.createElement('div'),caption=document.createElement('span')
+ holder.className='packPicker'
+ caption.setAttribute('aria-hidden','true')
+ const parts=groups[page].split(' · ')
+ if(parts.length>1){
+ const series=document.createElement('small')
+ series.textContent=parts.shift()
+ caption.append(series)
+ }
+ caption.append(parts.join(' · '))
+ pack.before(holder)
+ holder.append(caption,pack)
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
  top.className='row';top.append(wrap.firstElementChild,button('Galeri · 234',catalog,'Bingkai','link allFrames'));wrap.prepend(top)

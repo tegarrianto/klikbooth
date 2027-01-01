@@ -1,12 +1,12 @@
 const scope=new URL(self.registration.scope)
 const prefix='kedipita:'+scope.pathname+':'
-const version=prefix+'13.0'
+const version=prefix+'13.0.1'
 const core=['index.html',...Array.from({length:5},(_,i)=>'paper-'+i+'.webp'),'app.webmanifest','camera-180.png','camera-192.png','camera-512.png','maskable-512.png','kedipita-majalah.png',
  'fredoka.woff2','Caveat_700Bold.ttf','DMSans_400Regular.ttf','DMSans_700Bold.ttf',
  'gif-worker.js','gifenc.esm.js','cut-worker.js?v=8.0','tf.min.js','selfie.json','group1-shard1of1.bin',
  'face-api.min.js','face_landmark_68_tiny_model-weights_manifest.json','face_landmark_68_tiny_model.bin',
  'tiny_face_detector_model-weights_manifest.json','tiny_face_detector_model.bin',
- ...'type.css style.css arcade.css logo.svg art.js packs.js icons.js scrapbook.js zine.js pocket.js cut.js mix.js magazine.js lettering.js memory.js app.js studio.js booth.js kedipita.js world.js pixel.js share.js stats.js install.js'.split(' ').map(name=>name+'?v=13.0')]
+ ...'type.css style.css arcade.css logo.svg art.js packs.js icons.js scrapbook.js zine.js pocket.js cut.js mix.js magazine.js lettering.js memory.js app.js studio.js booth.js kedipita.js world.js pixel.js share.js stats.js install.js'.split(' ').map(name=>name+'?v=13.0.1')]
 const urls=new Set(core.map(path=>new URL(path,scope).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

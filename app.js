@@ -177,7 +177,7 @@ view.onpointerup=e=>{
 view.onpointercancel=()=>{drag=null;controls()}
 const tabs=['Bingkai','Desain','Stiker','Teks','Filter']
 $('tabs').innerHTML=tabs.map(t=>'<button id="tab'+t+'">'+icon(t)+t+'</button>').join('')
-tabs.forEach(t=>$('tab'+t).onclick=()=>{slot=-1;if(t!=='Stiker')chosen=-1;tab=t;refresh()})
+tabs.forEach(t=>$('tab'+t).onclick=()=>{slot=-1;if(t!=='Stiker')chosen=-1;tab=t;refresh();if(matchMedia('(max-width:900px) and (min-height:650px)').matches)reveal()})
 const palette=['#c5acff','#ffaac9','#ff947f','#ffe28a','#a2e4bd','#a5d6ff','#fffdf7','#252529']
 function colors(val,cb){
  let list=palette.slice()
