@@ -120,7 +120,13 @@ function draw(){view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.
 function refresh(){fit();syncMode();draw();controls()}
 function zoomTo(z){zoom=Math.min(2,Math.max(.5,z));pan={x:0,y:0};view.classList.toggle('scrollable',zoom<=1&&slot<0&&state.items.length===0&&!state.mv&&!state.photo.some(activeCut));fit()}
 $('more').onclick=()=>zoomTo(zoom+.25);$('less').onclick=()=>zoomTo(zoom-.25);$('percent').onclick=()=>zoomTo(1)
-function expand(){let full=$('stage').classList.toggle('full');$('expand').innerHTML=icon(full?'close':'expand');$('expand').ariaLabel=$('expand').title=full?'Tutup layar penuh':'Layar penuh';fit()}
+function expand(){
+ const full=$('stage').classList.toggle('full'),toggle=$('expand')
+ document.body.classList.toggle('studioFull',full)
+ toggle.innerHTML=icon(full?'close':'expand')
+ toggle.ariaLabel=toggle.title=full?'Tutup layar penuh':'Layar penuh'
+ fit()
+}
 $('expand').onclick=expand
 new ResizeObserver(fit).observe(view)
 function coord(e){let r=print.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1000,y:(e.clientY-r.top)/r.height*geom().height}}

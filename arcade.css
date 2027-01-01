@@ -250,3 +250,12 @@ footer button{color:var(--soft);font:600 14px DM;padding:8px 5px}
  #panel :is(button,input,select,textarea){scroll-margin-top:calc(var(--tools-y) + var(--tabs-h) + 64px)}
 }
 @media(max-width:390px) and (min-height:650px){#panel{--inset:15px}}
+
+/* The sticky preview and the editor occupy separate stacking contexts. */
+body.studioFull{overflow:hidden}
+.studioFull .booth{z-index:40}
+.studioFull :is(header,footer,main>aside,.booth>.actions){visibility:hidden;pointer-events:none}
+@media(max-width:900px){
+ /* Keep the scroll position when the stage leaves the flex layout. */
+ .studioFull .booth:before{content:'';flex:none;height:var(--preview-h,clamp(330px,51svh,560px))}
+}
