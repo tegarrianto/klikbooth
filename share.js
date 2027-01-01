@@ -66,12 +66,12 @@ function linkActions(target,url,title){
  field.type='text';field.readOnly=true;field.value=url;field.id='shareUrl';field.ariaLabel='Link desain'
  field.onclick=()=>field.select()
  const copy=button('Salin link desain',async()=>{
- try{await navigator.clipboard.writeText(url);copy.textContent='Link disalin'}
+ try{await navigator.clipboard.writeText(url);studioStats('feature','copy');copy.textContent='Link disalin'}
  catch{field.focus();field.select();copy.textContent='Pilih Salin di perangkatmu'}
  },'copy','primary wide')
  copy.id='copyLink';target.append(field,copy)
  if(navigator.share)target.append(button('Bagikan lewat aplikasi',async()=>{
- try{await navigator.share({title,url})}catch(e){if(e.name!=='AbortError')copy.textContent='Salin link untuk dibagikan'}
+ try{await navigator.share({title,url});studioStats('feature','send')}catch(e){if(e.name!=='AbortError')copy.textContent='Salin link untuk dibagikan'}
  },'share'))
 }
 function manageCard(item){
@@ -108,7 +108,7 @@ async function shareDesign(){
  dialog('Bagikan desain','<section class="shareBox"><div class="cardView">Menyiapkan preview…</div><p class="cardNote">Siapa pun yang punya link bisa lihat desain, teks, dan stikermu. Foto dan rekaman tetap di perangkat ini.</p><div class="cardLinks"></div><small role="status" class="cardStatus"></small><div class="cardOptions"></div></section>')
  const box=$('body').querySelector('.shareBox'),view=box.querySelector('.cardView'),actions=box.querySelector('.cardLinks'),status=box.querySelector('.cardStatus'),opts=box.querySelector('.cardOptions')
  const local=button('Link tanpa preview khusus',()=>{
- actions.replaceChildren();linkActions(actions,location.origin+location.pathname+'?v=11#d='+code,title)
+ actions.replaceChildren();linkActions(actions,location.origin+location.pathname+'?v=12#d='+code,title)
  status.textContent='Desain disimpan di link. Aplikasi chat bisa menampilkan sampul umum Kedipita.'
  local.remove()
  },null,'link')

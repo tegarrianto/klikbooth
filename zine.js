@@ -124,6 +124,7 @@ function zBackground(c,s,g,t){
  c.save();c.imageSmoothingEnabled=false;c.drawImage(zSky[t.sky],0,0,1000,h);c.restore()
  }
  extraPaper(c,t,g,s)
+ if(t.pocket)pocketPaper(c,t,g,s)
  if(t.kind==='book'){
  zBox(c,93,0,3,h,ink+'60')
  for(let y=45;y<h;y+=80){zBox(c,34,y,27,27,'#403345','',14);zBox(c,-16,y+5,68,15,'#b4afbb','#4a3e4c',8,3)}
@@ -159,6 +160,7 @@ function renderZine(c,s,g,editing){
  c.save();c.shadowColor='#19072e52';const unit=c.canvas.width/1000;c.shadowOffsetY=8*unit;c.shadowBlur=px?0:12*unit;c.shadowOffsetX=(px?9:1)*unit
  zBox(c,x-17,y-17-bar,w+34,w+17+bar+base,px?'#fff9ee':frame,px?frame:kind==='press'?accent:'',0,px?9:4)
  c.restore()
+ if(t.pocket&&s.decor)pocketBorder(c,t,x,y,w,i)
  if(bar){
  zBox(c,x-13,y-14-bar,w+26,bar,accent)
  zText(c,kind==='os'?'IMG_0'+(i+1):'CHAT_0'+(i+1),x+6,y-36,w-93,32,light,'F7','left')
@@ -200,6 +202,7 @@ function renderZine(c,s,g,editing){
  if(s.decor){
  let positions=press?[[87,310,142],[900,h-252,152],[169,h-330,132],[873,350,135]]:
  [[102,138,144],[884,176,152],[126,h-176,178],[864,h-145,191]]
+ if(t.pocket)positions=[[104,124,163],[898,134,161],[124,h-152,192],[883,h-157,194]]
  if(kind==='night'||kind==='post')positions=[[114,132,171],[832,380,225],[165,h-333,203],[882,h-166,175]]
  if(kind==='book')positions[0]=[138,158,132]
  if(kind==='night')positions[2]=[182,h-364,242]
@@ -292,7 +295,7 @@ function songControls(){
  }
  panel.prepend(el)
  $('songOn').checked=!!state.music
- $('songOn').onchange=e=>commit(()=>{state.music=e.target.checked;state.songEdited=true})
+ $('songOn').onchange=e=>commit(()=>{state.music=e.target.checked;if(state.music)studioStats("feature","music");state.songEdited=true})
  $('songStyle').selectedIndex=state.songStyle||0
  $('songStyle').onchange=e=>commit(()=>{state.songStyle=e.target.selectedIndex;state.songEdited=true})
  for(const k of ['songTitle','songArtist','lyrics']){

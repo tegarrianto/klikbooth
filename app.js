@@ -24,8 +24,8 @@ const print=$('print'),panel=$('panel'),modal=$('modal'),view=$('viewport')
 const fonts=['Caveat','DM','Georgia','monospace',...Array.from({length:15},(_,i)=>'F'+(4+i)),'Fredoka',...newFaces.map((_,i)=>'F'+(i+20))],filters=['Normal','Hitam putih','Hangat','Vintage','Dingin','Rose','Film','Pudar','Kontras']
 const blank=()=>({img:null,z:1,x:0,y:0,flip:false,rot:0})
 const initial=()=>({mode:0,clip:null,beauty:0,shape:"square",padding:null,gap:null,radius:null,pattern:'',end:'',stamp:'',layout:3,frame:0,color:frames[0][1],decor:true,text:frames[0][2],custom:false,ink:'',font:0,size:92,filter:0,light:0,photo:Array.from({length:6},blank),user:false,items:[]})
-const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132],['kolase',138],['zine',144]]).get(new URLSearchParams(location.search).get('koleksi'))??78
-function startState(){let s=initial();chooseFrame(s,entryFrame);return s}
+const entryFrame=new Map([['scrapbook',paperStart],['diary',102],['poster',108],['pixel',114],['desktop',120],['musik',126],['8bit',132],['kolase',138],['zine',144],['pos',150],['piknik',156],['gemas',162],['mimpi',168]]).get(new URLSearchParams(location.search).get('koleksi'))??78
+function startState(){let s=initial();chooseFrame(s,entryFrame,true);return s}
 let state=startState(),tab='Bingkai',page=Math.floor(entryFrame/6),chosen=-1,slot=-1,zoom=1,pan={x:0,y:0},drag=null,before=[],after=[],messageTimer
 const clone=s=>({...s,photo:s.photo.map(p=>({...p})),items:s.items.map(p=>({...p}))})
 function record(){before.push(clone(state));if(before.length>24)before.shift();after=[];let reels=new Set([state.clip]);let used=new Set(state.photo.map(p=>p.img).filter(Boolean));for(let k=before.length-1;k>=0;k--){before[k].photo.forEach(p=>{if(p.img)used.add(p.img)});reels.add(before[k].clip);if(used.size>12||reels.size>3){before.splice(0,k+1);break}}}
@@ -200,7 +200,8 @@ function layoutIcon(i){
  let [cols,rows]=layouts[i],w=[18,16,14,20,11,17][i],h=[18,20,21,20,22,22][i],a=(w-(cols-1)*2.5)/cols,b=(h-(rows-1)*2)/rows
  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55">'+Array.from({length:cols*rows},(_,k)=>'<rect x="'+((24-w)/2+k%cols*(a+2.5))+'" y="'+((24-h)/2+Math.floor(k/cols)*(b+2))+'" width="'+a+'" height="'+b+'" rx="1.25"/>').join('')+'</svg>'
 }
-function chooseFrame(s,k){
+function chooseFrame(s,k,boot=false){
+ if(!boot&&s===state)studioStats("frame",k)
  startPaper(s,k)
  s.shape=frames[k][7]||'square';s.end=frames[k][5]||'';s.pattern='';s.frame=k;s.color=frames[k][1];s.decor=true;pickZine(s);if(s.letter===4)s.cutout=false
  if(!s.custom){s.text=frames[k][2];s.font=frames[k][6]??([2,11,17].includes(k)?3:0);s.size=k>=78?84:s.font?66:92;s.ink=''}
@@ -233,7 +234,7 @@ function textPanel(){
  let b=document.createElement('button');b.className='choice';b.textContent='Kembalikan teks asli';b.onclick=()=>commit(()=>{let s=initial();chooseFrame(s,state.frame);Object.assign(state,{text:s.text,font:s.font,size:s.size,custom:false,ink:'',letter:0,pieces:undefined,zTag:s.zTag});if(paperOf(state))Object.assign(state,{mix:0,noteEdited:false,note:s.note,year:s.year,cutout:true})});panel.append(b);freeLabelButton()
 }
 function stickerPanel(){
- panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">198 stiker</span></div>'
+ panel.innerHTML='<div class="row"><h3>Aksesori & stiker</h3><span class="meta">234 stiker</span></div>'
  let p=state.items[chosen]
  if(p){
  panel.insertAdjacentHTML('beforeend','<div class="row"><strong>'+(p.id==='label'?'Teks bebas':stickers[p.id])+'</strong><button class="dangerText" id="remove">'+icon('trash')+'Hapus</button></div>')
@@ -249,7 +250,7 @@ function filterPanel(){
  let im=(state.mode?track()[0]?.img:src(state,0))||state.photo.find(p=>p.img)?.img,mini=canvas(200)
  if(im)paintCell(mini.getContext('2d'),im,blank(),{x:0,y:0,w:200},0)
  if(!im){let tiny=canvas(96);landscape(tiny.getContext('2d'),96,96,world);mini.getContext('2d').drawImage(tiny,0,0,200,200)}
- filters.forEach((label,i)=>{let cv=tile(label,state.filter===i,()=>commit(()=>state.filter=i),$('filters'),'filter');cv.getContext('2d').drawImage(processPhoto(mini,i,0),0,0,180,180)})
+ filters.forEach((label,i)=>{let cv=tile(label,state.filter===i,()=>commit(()=>{state.filter=i;studioStats("feature","filter")}),$('filters'),'filter');cv.getContext('2d').drawImage(processPhoto(mini,i,0),0,0,180,180)})
  slider('Kecerahan',state.light,-55,55,'',v=>state.light=v)
 }
 function editPhoto(){
@@ -294,13 +295,14 @@ function addImages(images,index){
  let rem=state.photo.slice(0,n).filter(p=>!p.img).length
  if(rem)notify('Sisa '+rem+' foto. Ketuk kotak kosong untuk mengisinya.')
 }
-async function uploadFiles(files,index){
+async function uploadFiles(files,index,native=false){
  const directCut=index===-2;if(directCut)index=0
  let pictures=[],failed=0,max=state.mode?20:index<0?count():1
  for(let file of files.slice(0,max)){
  let url=URL.createObjectURL(file),img=new Image()
  try{img.src=url;await img.decode();pictures.push(state.mode?squareFrame(img,640,false):photoCanvas(img))}catch{failed++}finally{URL.revokeObjectURL(url)}
  }
+ if(pictures.length)studioStats(native?"capture":"feature","upload")
  if(!state.mode&&pictures.length>1&&index<0)reviewPhotos(pictures);else addImages(pictures,index)
  if(directCut&&pictures.length&&!state.mode){slot=0;refresh();removeBackground(state.photo[0]);reveal()}
  if(failed)notify('Ada foto yang tidak terbaca. Coba JPG atau PNG.')
@@ -328,7 +330,7 @@ function camera(index=-1){
  stop();$('title').textContent='Kamera belum bisa dibuka'
  $('body').innerHTML='<p>'+(e.name==='NotAllowedError'?'Izinkan akses kamera di pengaturan browser, lalu coba lagi.':'Pastikan kamera tersedia dan tidak dipakai aplikasi lain.')+' Kalau kamu membuka link dari aplikasi, coba buka di Chrome atau Safari.</p><button id="retry" class="secondary">Coba lagi</button><button id="fallback" class="primary">'+icon('image')+'Unggah foto</button>'
  if(!state.mode&&'capture' in document.createElement('input')){
- const native=document.createElement('input');native.type='file';native.accept='image/*';native.capture='user';native.onchange=()=>{modal.close();uploadFiles([...native.files],index)}
+ const native=document.createElement('input');native.type='file';native.accept='image/*';native.capture='user';native.onchange=()=>{modal.close();uploadFiles([...native.files],index,true)}
  $('body').append(button('Ambil satu foto dengan kamera HP',()=>native.click(),'camera'))
  }
  $('fallback').onclick=()=>{modal.close();pick(index)};$('retry').onclick=()=>camera(index)
@@ -338,7 +340,7 @@ function camera(index=-1){
  try{
  let s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1920},height:{ideal:1440}}})
  if(run!==sequence||!modal.open){s.getTracks().forEach(t=>t.stop());return}
- stream=s;video.srcObject=s;await video.play()
+ stream=s;video.srcObject=s;await video.play();studioStats("feature","camera")
  if(run!==sequence)return
  swap.disabled=shoot.disabled=false;counter.textContent=''
  }catch(e){if(run===sequence)fail(e)}
@@ -361,7 +363,7 @@ function camera(index=-1){
  if(!size)throw Error()
  let cv=canvas(Math.min(1800,size)),c=cv.getContext('2d')
  if(mirror){c.translate(cv.width,0);c.scale(-1,1)}
- c.drawImage(video,(video.videoWidth-size)/2,(video.videoHeight-size)/2,size,size,0,0,cv.width,cv.width);c.setTransform(1,0,0,1,0,0);effects.stamp(cv);results.push(cv)
+ c.drawImage(video,(video.videoWidth-size)/2,(video.videoHeight-size)/2,size,size,0,0,cv.width,cv.width);c.setTransform(1,0,0,1,0,0);effects.stamp(cv);results.push(cv);studioStats("capture")
  let thumb=canvas(110);thumb.getContext('2d').drawImage(cv,0,0,110,110)
  strip.children[k].replaceChildren(thumb);strip.children[k].classList.remove('taking');tip.hidden=true
  counter.textContent='';counter.style.background='#ffffffcf';await wait(125);counter.style.background=''

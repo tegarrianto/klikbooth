@@ -85,6 +85,7 @@ function openMixer(){
  }
  drawMix()
  $('mixApply').onclick=()=>{
+ studioStats('feature','mix');if(temp.music)studioStats('feature','music')
  modal.close()
  commit(()=>{
  for(const k of ['music','songEdited','songTitle','songArtist','lyrics','songStyle','mixBits','remixPlan'])state[k]=temp[k]

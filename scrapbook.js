@@ -299,6 +299,6 @@ function paperExport(){
  if(!blob){save.textContent='Gagal membuat PNG';return}
  url=URL.createObjectURL(blob);img.src=url;save.disabled=false
  save.textContent='Unduh bingkai PNG'
- save.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='Kedipita-'+frames[template.frame][0].replaceAll(' ','-')+'.png';document.body.append(a);a.click();a.remove()}
+ save.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='Kedipita-'+frames[template.frame][0].replaceAll(' ','-')+'.png';document.body.append(a);a.click();a.remove();studioStats('download','Bingkai PNG')}
  },'image/png')
 }

@@ -19,6 +19,7 @@ function motionState(p){
 modes.forEach((label,i)=>{
  let el=button(label,()=>{
  if(i===state.mode)return
+ if(i)studioStats('feature',i===1?'gif':'boom')
  commit(()=>{state.mode=i;slot=chosen=-1;phase=0;playing=true;zoomTo(1);tab='Bingkai'})
  },scenes[i],'mode')
  $('modes').append(el)
@@ -53,10 +54,10 @@ function initPack(){
  const pack=$('pack')
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
- top.className='row';top.append(wrap.firstElementChild,button('Galeri · 150',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
+ top.className='row';top.append(wrap.firstElementChild,button('Galeri · 174',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
  if(state.mode){
  let row=$('layouts').parentElement;row.innerHTML='<div class="row"><h3>'+modes[state.mode]+'</h3><span class="meta">'+track().length+' gambar</span></div><p class="sub">Rekam 2 detik atau unggah 2–20 foto berurutan. Ketuk pratinjau untuk menjeda.</p>'
- row.firstChild.prepend(button("Galeri · 150",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
+ row.firstChild.prepend(button("Galeri · 174",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
  let hidden=document.createElement('div');hidden.id='layouts';hidden.hidden=true;row.append(hidden)
  }
 }
@@ -119,7 +120,7 @@ async function exportMotion(){
  $('body').innerHTML='<img id="export" alt="Hasil animasi"><p class="sub">'+w+' × '+cv.height+' px · '+order.length+' frame · '+(blob.size/1048576).toFixed(1)+' MB'+'</p>'
  $('export').src=url
  let file=new File([blob],'Kedipita-'+state.mode+'-'+Date.now()+'.gif',{type:blob.type})
- $('body').append(button('Simpan GIF',()=>{let a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove()},'download','primary'))
+ $('body').append(button('Simpan GIF',()=>{let a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();studioStats('download','GIF')},'download','primary'))
  if(navigator.share&&navigator.canShare?.({files:[file]}))$('body').append(button('Bagikan GIF',async()=>{try{await navigator.share({files:[file]})}catch{}},'share','secondary'))
  }
  produce(0)
@@ -158,7 +159,7 @@ function stickerLibrary(active){
  for(const id of keys){
  const b=button('',()=>{
  if(!room())return
- commit(()=>{let w=id in words?380:id in wearables?280:180;chosen=state.items.push({id,x:500+state.items.length%4*25,y:.46,w,angle:0})-1});reveal()
+ studioStats('sticker',id);commit(()=>{let w=id in words?380:id in wearables?280:180;chosen=state.items.push({id,x:500+state.items.length%4*25,y:.46,w,angle:0})-1});reveal()
  },null,'sticker')
  b.title=b.ariaLabel=stickers[id];let cv=canvas(136);sticker(cv.getContext('2d'),id,68,68,128);b.append(cv);list.append(b)
  }
@@ -224,7 +225,7 @@ function fitDialog(){
  if(!result.isConnected||!modal.open)return
  if(!layers.length){result.textContent='Wajah belum terbaca. Coba foto lebih terang atau pilih stiker secara manual.';return}
  if(layers.length+state.items.length>32){result.textContent='Maksimal 32 lapisan. Pilih satu foto atau kurangi stiker.';return}
- commit(()=>{state.items.push(...layers);chosen=state.items.length-1;slot=-1;tab='Stiker'})
+ for(const layer of layers)studioStats('sticker',layer.id);commit(()=>{state.items.push(...layers);chosen=state.items.length-1;slot=-1;tab='Stiker'})
  modal.close();notify(layers.length+' aksesori terpasang. Geser untuk menyesuaikan.');reveal()
  }catch{result.textContent='Deteksi tidak tersedia. Coba muat ulang atau pasang secara manual.'}
  finally{target.disabled=false;opts.inert=false}
@@ -264,7 +265,7 @@ function cameraEffects(video,shoot){
  return {reflect:v=>{mirror=v;faces=[];overlay.getContext('2d').clearRect(0,0,560,560)},lock:()=>{sel.disabled=true},stamp}
 }
 
-const galleryOrder=[23,24,17,18,19,20,21,22,13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
+const galleryOrder=[25,26,27,28,23,24,17,18,19,20,21,22,13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
 function catalog(){
  let liked=new Set()
  try{liked=new Set(JSON.parse(localStorage.getItem('klikbooth-favorites')||'[]'))}catch{}

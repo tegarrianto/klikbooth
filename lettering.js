@@ -104,7 +104,7 @@ function fontGrid(parent,selected,apply){
  for(const [i,name] of ['Polos','Gunting','Koran','Pita','Majalah'].entries()){
  const b=button(name,()=>{
  const index=active,y=box.scrollTop
- commit(()=>{model.letter=i;if(i===4)model.pieces=makeStrip(glyphs(input.value),model.pieces);if(!isLabel){model.custom=true;if(paperOf(model))model.cutout=false}})
+ commit(()=>{model.letter=i;if(i===4)studioStats("feature","magazine");if(i===4)model.pieces=makeStrip(glyphs(input.value),model.pieces);if(!isLabel){model.custom=true;if(paperOf(model))model.cutout=false}})
  const next=panel.querySelector('.fontGrid');if(next&&i!==4){next.setGroup(index);next.scrollTop=y}
  },null,'letterOption')
  b.setAttribute('aria-pressed',!classic&&(model.letter||0)===i);b.ariaLabel='Gaya '+name

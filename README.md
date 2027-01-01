@@ -9,6 +9,28 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
+## Kedipita v12 · Scrapbook dan statistik
+
+Ada 24 bingkai scrapbook baru dan 36 stiker vektor buatan Kedipita. Ketuk koleksi untuk langsung mencobanya.
+
+- [Kartu Pos](https://tegarrianto.github.io/klikbooth/?koleksi=pos) memadukan prangko, garis rute, dan sobekan tiket.
+- [Piknik](https://tegarrianto.github.io/klikbooth/?koleksi=piknik) berisi camilan, motif kotak, dan kertas catatan.
+- [Teman Mini](https://tegarrianto.github.io/klikbooth/?koleksi=gemas) menghadirkan kelinci, kucing, dan teman-temannya di atas kertas berenda.
+- [Mimpi](https://tegarrianto.github.io/klikbooth/?koleksi=mimpi) memakai ornamen gantung dan lintasan bintang.
+
+Ketuk **Padu padan** untuk menambahkan kartu musik atau mengganti posisi foto. Stiker Rekam kini memakai huruf vektor sehingga titik REC selalu terpisah dari teks, termasuk pada desain lama.
+
+### Laporan pemilik
+
+[Dashboard admin](https://kedipita-admin.workspace-te-8871.chatgpt.site/) meminta login akun ChatGPT pemilik. Pilih tanggal, metrik, dan interval grafik atau tekan **Ekspor Excel** untuk mengunduh laporan 12 lembar. Dashboard menyegarkan angka setiap menit. Laporan dimulai sejak v12 dengan waktu WIB dan awal minggu Senin.
+
+- Kunjungan dihitung tiap halaman studio dimuat dan terlihat. Pengunjung unik menggunakan ID acak per browser dalam rentang laporan. Online menghitung browser studio yang aktif selama dua menit terakhir.
+- Negara merupakan perkiraan jaringan. Kategori sumber memakai domain pengarah atau utm_source seperti [Instagram](https://tegarrianto.github.io/klikbooth/?utm_source=instagram) dan [WhatsApp](https://tegarrianto.github.io/klikbooth/?utm_source=whatsapp). Sumber yang disembunyikan bisa muncul sebagai langsung.
+- Aktivitas meliputi jepretan kamera, klik unduh, pemilihan bingkai, stiker yang ditambahkan, dan pemakaian fitur. Tabel link membedakan pembuatan link publik, pembukaan halaman yang terlihat, dan keberhasilan memuat desain di studio. Angka ini tidak memastikan pesan terkirim atau file selesai disimpan.
+- **Privasi statistik** di bagian bawah studio dapat mematikan pengukuran pada browser tersebut. Studio dan halaman preview menghormati GPC dan Do Not Track. Browser yang memblokir statistik serta pemakaian offline bisa membuat hitungan lebih rendah. Statistik tidak memuat foto, rekaman, judul, lirik, atau isi teks pengguna. Pembuatan link publik tetap menyimpan template dan kartunya, terpisah dari pengukuran studio.
+
+Kode statistik publik ada di `stats.js` dan `preview-worker.mjs`. Worker memakai D1 dengan binding `DB` dan migrasi `metrics.sql`. Worker privat `admin-worker.mjs` harus berada di balik login khusus pemilik untuk seluruh rute termasuk `/report`. Kedua Worker menggunakan secret server `KEDIPITA_STATS_KEY`. Jangan masukkan nilai secret ke repo atau bundle klien. Kode dashboard di repo tidak memuat data laporan.
+
 ## Kedipita v11 · Preview per desain
 
 Pilih **Desain → Bagikan** atau **Koleksi → Bagikan desain** untuk melihat kartu 1200 × 630. Ketuk **Buat link dengan preview** untuk menyimpan salinan publik judul, gaya huruf, susunan foto, stiker, kartu musik, dan bingkai. Bagikan link yang muncul. Penerima dapat menekan **Pakai desain ini** untuk membukanya di editor dengan foto sendiri. Perubahan berikutnya tidak mengubah link yang sudah dibuat.
@@ -106,9 +128,9 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 150 bingkai dalam 25 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 174 bingkai dalam 29 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
-| Stiker | 198 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
+| Stiker | 234 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, 40 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 

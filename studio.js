@@ -57,7 +57,7 @@ function room(){if(state.items.length<32)return true;notify('Maksimal 32 stiker 
 function freeLabelButton(){
  panel.append(button('Tambah teks bebas',()=>{
   if(!room())return
-  commit(()=>{tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:state.font,letter:state.letter||0,pieces:state.letter===4?makeStrip(glyphs('Halo!')):undefined,x:500,y:.45,w:380,angle:-8})-1})
+  commit(()=>{studioStats('feature','label');tab='Stiker';chosen=state.items.push({id:'label',value:'Halo!',color:'#ffffff',outline:true,font:state.font,letter:state.letter||0,pieces:state.letter===4?makeStrip(glyphs('Halo!')):undefined,x:500,y:.45,w:380,angle:-8})-1})
   $('labelText').focus();$('labelText').select()
  },'plus'))
 }
@@ -125,7 +125,10 @@ function openLinkedDesign(){
  let encoded=location.hash.slice(3);if(encoded.length>65536)throw Error()
  let bytes=Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),a=>a.charCodeAt(0))
  let s=parseDesign(JSON.parse(new TextDecoder().decode(bytes)))
- record();applyDesign(s);notify('Desain dibuka. Tambahkan foto kamu sendiri.')
+ record();applyDesign(s)
+ const link=new URLSearchParams(location.search).get('design')
+ if(/^[a-f0-9]{32}$/.test(link))studioStats('use',link)
+ notify('Desain dibuka. Tambahkan foto kamu sendiri.')
  }catch{notify('Link desain tidak valid.')}finally{clearLink()}
 }
 window.addEventListener('hashchange',()=>{openLinkedDesign();refresh()})
@@ -139,7 +142,7 @@ function saveDesign(){
  let items=listSaved()
  if(!name.value.trim()){name.focus();return}
  items.unshift({name:name.value.trim(),data:designData(state)})
- try{localStorage.setItem(collectionKey,JSON.stringify(items));modal.close();notify('Desain tersimpan di Koleksi.')}catch{$('body').querySelector('p').textContent='Penyimpanan browser tidak tersedia. Bagikan link untuk menyimpan desain.'}
+ try{localStorage.setItem(collectionKey,JSON.stringify(items));studioStats('feature','template');modal.close();notify('Desain tersimpan di Koleksi.')}catch{$('body').querySelector('p').textContent='Penyimpanan browser tidak tersedia. Bagikan link untuk menyimpan desain.'}
  }
  name.onkeydown=e=>{if(e.key==='Enter')$('storeDesign').click()}
 }
@@ -161,7 +164,7 @@ function extraExport(img){
  let row=document.createElement('div');row.className='row'
  let file
  const send=button('Bagikan foto',async()=>{try{await navigator.share({files:[file],title:'Kedipita'})}catch(e){if(e.name!=='AbortError')send.textContent='Coba unduh foto'}},'share')
- const paper=button('Cetak',()=>window.print())
+ const paper=button('Cetak',()=>{studioStats('feature','print');window.print()})
  row.append(paper,send);$('body').append(row)
  return blob=>{paper.disabled=!blob;send.hidden=true
  if(blob){file=new File([blob],blob.type==='image/png'?'Kedipita.png':'Kedipita.jpg',{type:blob.type})

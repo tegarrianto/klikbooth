@@ -92,7 +92,9 @@ function customArt(c,id){
  }else if(id==='spark'){
  for(let [x,y,r] of [[36,51,32],[76,24,15],[74,77,12]]){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff79f';c.fill();c.lineWidth=3;c.strokeStyle='#39244c';c.stroke();c.fillStyle='#362847';c.beginPath();c.arc(x-5,y-3,3,0,7);c.arc(x+5,y-3,3,0,7);c.fill()}
  }else if(id==='rec'){
- c.fillStyle='#151216';c.beginPath();c.roundRect(4,32,92,36,7);c.fill();c.fillStyle='#ff334d';c.beginPath();c.arc(21,50,9,0,7);c.fill();c.fillStyle='#fff';c.font='700 27px monospace';c.fillText('REC',38,59)
+ c.fillStyle='#151216';c.beginPath();c.roundRect(4,32,92,36,7);c.fill();c.fillStyle='#ff334d';c.beginPath();c.arc(21,50,9,0,7);c.fill();// Draw the letters in badge coordinates. A preceding caption can set any text alignment.
+ c.strokeStyle='#fff';c.lineWidth=3.7;c.lineJoin='round';c.lineCap='round'
+ c.stroke(new Path2D('M39 59V41H45Q52 41 52 46Q52 51 45 51H39M46 51L53 59M69 41H59V59H69M59 50H68M87 43C72 34 71 66 87 57'))
  }else if(id==='gummy'){
  for(let [x,y,w,h] of [[25,20,13,13],[75,20,13,13],[50,63,26,28],[19,64,12,16],[81,64,12,16],[30,84,15,11],[70,84,15,11],[50,35,31,25]]){
  c.fillStyle=rose;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill();c.strokeStyle='#a23470';c.lineWidth=2;c.stroke()}

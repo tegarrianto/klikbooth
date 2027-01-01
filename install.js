@@ -1,6 +1,6 @@
 let installation=null
 const launchedAsApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
-const publicStudio='https://tegarrianto.github.io/klikbooth/?v=11'
+const publicStudio='https://tegarrianto.github.io/klikbooth/?v=12'
 const publicTitle='Kedipita · Pixel Photobooth & Scrapbook'
 function showApp(){
  dialog('Aplikasi Kedipita','<img class="appCover" src="kedipita-majalah.png" alt="Kedipita, pixel photobooth dan scrapbook"><div id="installArea"></div><div class="row" id="sendApp"></div><button id="showHelp" class="choice wide">Panduan studio</button>')

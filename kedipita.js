@@ -91,7 +91,7 @@ function exportPhoto(){
  },fmt.value==='PNG'?'image/png':'image/jpeg',.96)
  }
  fmt.onchange=ratio.onchange=bg.onchange=encode;encode()
- btn.onclick=()=>{let a=document.createElement('a');a.href=url;a.download='Kedipita-'+postFormats[+ratio.value][0].split(' ')[0]+'-'+Date.now()+'.'+fmt.value.toLowerCase();document.body.append(a);a.click();a.remove()}
+ btn.onclick=()=>{let a=document.createElement('a');a.href=url;a.download='Kedipita-'+postFormats[+ratio.value][0].split(' ')[0]+'-'+Date.now()+'.'+fmt.value.toLowerCase();document.body.append(a);a.click();a.remove();studioStats('download',fmt.value==='PNG'?'PNG':'JPG')}
  modal.addEventListener('close',()=>{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000)},{once:true})
 }
 
@@ -159,7 +159,7 @@ function draftSaveForm(existing){
  const info={id,name:field.value.trim(),modified:Date.now(),mode:snapshot.mode}
  const entry={id,info,design:designData(snapshot),photo:await packPhotos(snapshot.photo),clip:await packPhotos(snapshot.clip),stamp:snapshot.stamp,user:snapshot.user,speed}
  if(!status.isConnected||!modal.open)return
- await draftStore('put',id,entry)
+ await draftStore('put',id,entry);studioStats('feature','draft')
  if(status.isConnected){currentDraft=id;modal.close();notify('Draf tersimpan di perangkat ini.')}
  }catch{status.textContent='Gagal menyimpan. Cek ruang penyimpanan dan izin browser.';save.disabled=false}
  },'draft','primary wide')

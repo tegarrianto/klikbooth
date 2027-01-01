@@ -94,7 +94,7 @@ function hitCut(s,g,x,y){
 function activateCut(p,mask){
  const bounds=matteBounds(mask)
  if(!bounds){notify('Orang belum terdeteksi. Coba foto yang lebih dekat atau pakai kuas.');return false}
- commit(()=>Object.assign(p,{mask,bounds,cut:true,style:p.style||'free',line:p.line??20,lineColor:p.lineColor||'#ffffff',cutScale:p.cutScale||1.18}))
+ studioStats('feature','removeBG');commit(()=>Object.assign(p,{mask,bounds,cut:true,style:p.style||'free',line:p.line??20,lineColor:p.lineColor||'#ffffff',cutScale:p.cutScale||1.18}))
  return true
 }
 let cutting=null
