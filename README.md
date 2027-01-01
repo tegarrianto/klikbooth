@@ -9,6 +9,19 @@
 
 Nama Kedipita memadukan kedip mata dan pita foto. Studio terbuka dengan bingkai kosong. Ketuk tanda tambah di salah satu slot untuk memilih foto atau gunakan tombol kamera. Koleksi **Pixel Arcade** berisi Berry Cat, Star Quest, Froggy, Cloud Nine, 1UP, dan Moon Bunny. Ikon bulan mengganti suasana studio antara Senja, Siang, dan Malam. Pilihan ini tersimpan di browser dan tidak ikut tercetak. Alamat lama tetap aktif agar tautan desain yang sudah dibagikan tetap bisa dibuka.
 
+## Kedipita v13 · Memoryverse
+
+Pilih salah satu dari 60 bingkai baru untuk mulai menyusun foto. Setiap koleksi punya enam desain.
+
+- [Retro Desktop](https://tegarrianto.github.io/klikbooth/?koleksi=retro) menampilkan Paint, hewan pixel dan pop-up dengan pesan yang bisa diedit.
+- [Love Archive](https://tegarrianto.github.io/klikbooth/?koleksi=love), [Coffee Date](https://tegarrianto.github.io/klikbooth/?koleksi=coffee), [Burgundy Letters](https://tegarrianto.github.io/klikbooth/?koleksi=surat) dan [Our Little World](https://tegarrianto.github.io/klikbooth/?koleksi=dunia) untuk jurnal berdua.
+- [City Memories](https://tegarrianto.github.io/klikbooth/?koleksi=city), [Photo Dump](https://tegarrianto.github.io/klikbooth/?koleksi=dump) dan [Denim Pocket](https://tegarrianto.github.io/klikbooth/?koleksi=denim) untuk tiket, potongan film dan foto yang diselipkan di kantong.
+- [Digicam Diary](https://tegarrianto.github.io/klikbooth/?koleksi=digicam) punya sepuluh model kamera. [Receipt & Garden](https://tegarrianto.github.io/klikbooth/?koleksi=receipt) termasuk Cherry Picnic dan [Lazy Cat Garden](https://tegarrianto.github.io/klikbooth/?koleksi=garden).
+
+Di **Kanvas bebas**, coba 30 tekstur, unggah latar sendiri atau tambahkan stiker foto. Ketuk foto untuk mengatur ukuran, rotasi, bayangan dan potongan. Di **Lapisan**, ubah urutan dan kunci posisi sebelum mengacak komposisi. Koleksi ini menambahkan 150 stiker realistis dan 20 font. **Widget musik** memiliki 15 gaya visual tanpa audio. Isikan judul lagu, artis dan lirik sendiri.
+
+Gunakan **Draf** untuk menyimpan media pribadi di browser. Tautan publik memuat teks, tata letak dan dekorasi tanpa foto, latar unggahan maupun stiker buatan dari foto. Unduh PNG atau JPG untuk menyimpan hasil lengkap.
+
 ## Kedipita v12 · Scrapbook dan statistik
 
 Ada 24 bingkai scrapbook baru dan 36 stiker vektor buatan Kedipita. Ketuk koleksi untuk langsung mencobanya.
@@ -106,7 +119,7 @@ Pilih koleksi Kolase di menu bingkai atau cari “scrapbook” di galeri.
 | Jalan | Air Mail, Tide Club, Campfire, Flower Shop, Dog Park, Book Club |
 | Jajan | Kopi Susu, Matcha, Berry Jam, Slice Club, Ramen Bar, Sundae |
 
-- **Edit tulisan** untuk mengganti judul, catatan kecil, dan tahun. Gunakan **Acak huruf** untuk mengubah kombinasi potongan kertas atau pilih salah satu dari 40 font.
+- **Edit tulisan** untuk mengganti judul, catatan kecil, dan tahun. Gunakan **Acak huruf** untuk mengubah kombinasi potongan kertas atau pilih salah satu dari 60 font.
 - **PNG transparan** mengunduh lapisan bingkai tanpa foto. Taruh foto di bawah lapisan ini di editor lain.
 - **Desain → Bagikan** menghasilkan tautan agar teman bisa mengisi bingkai dengan foto mereka sendiri.
 - **Unduh** menyimpan hasil yang sudah berisi foto.
@@ -128,9 +141,9 @@ Pilih **Live GIF** untuk mengulang urutan gambar atau **Boomerang** untuk memuta
 
 | Alat | Pilihan |
 | --- | --- |
-| Bingkai | 174 bingkai dalam 29 koleksi, dengan galeri, pencarian dan favorit |
+| Bingkai | 234 bingkai dalam 39 koleksi, dengan galeri, pencarian dan favorit |
 | Desain | 29 motif, enam bentuk foto, warna solid dan gradasi, jarak foto, tepi, sudut serta tanggal |
-| Stiker | 234 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
+| Stiker | 384 stiker dan aksesori, pencarian, kontrol posisi, ukuran, rotasi, duplikasi dan urutan lapisan |
 | Teks | Judul bingkai, teks bebas, 40 pilihan font dengan pratinjau, warna dan garis luar |
 | Filter | Sembilan pilihan tampilan termasuk Normal serta pengaturan kecerahan dan Beauty |
 

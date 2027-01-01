@@ -4,7 +4,7 @@ const magSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('id',{g
 function glyphs(text){
  return magSegmenter?Array.from(magSegmenter.segment(text),s=>s.segment):Array.from(text)
 }
-const pressFaces=[24,21,12,23,10,30,16,26,20,18,8,25,13,27,35,22,17,29,6,32]
+const pressFaces=[40,41,42,43,44,46,49,50,52,54,55,58,24,21,12,23,10,30,16,26,20,18,8,25,13,27,35,22,17,29,6,32]
 const pressColors=[
  ['#321f4b','#ffce54'],['#fff4cf','#28346c'],['#90234e','#ffc1d6'],['#fff9ea','#b32d39'],
  ['#163c46','#a1eed0'],['#fff2ba','#432951'],['#be2b43','#fff6dc'],['#2d1846','#ccb1ff'],

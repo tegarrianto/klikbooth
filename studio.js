@@ -42,7 +42,7 @@ function toggle(label,checked,action){
  let el=document.createElement('input');el.type='checkbox';el.checked=checked;el.onchange=()=>commit(()=>action(el.checked))
  row.append(el);panel.append(row)
 }
-function labelHeight(p){return p.id==='label'?Math.max(38,Math.min(p.w*.51,1.9*p.w/Math.max(1,p.value.length))):p.w}
+function labelHeight(p){if(p.id==='popup')return p.w*188/460;if(p.id==='player')return p.w*.45;if(p.id==='rec')return p.w*.4;return p.id==='label'?Math.max(38,Math.min(p.w*.51,1.9*p.w/Math.max(1,p.value.length))):p.w}
 function hitObject(p,dx,dy){
  let a=p.angle*Math.PI/180,x=dx*Math.cos(a)+dy*Math.sin(a),y=dy*Math.cos(a)-dx*Math.sin(a)
  return Math.abs(x)<p.w*.54&&Math.abs(y)<labelHeight(p)*.6
@@ -71,7 +71,10 @@ function layerTools(p){
  }
  let row=document.createElement('div');row.className='row'
  row.append(button('Gandakan',()=>{if(room())commit(()=>{chosen=state.items.push({...p,x:p.x>850?p.x-70:p.x+70,y:p.y>.8?p.y-.06:p.y+.06})-1})},'copy'))
- if(state.items.length>1){
+ if(state.mv||state.items.some(p=>p.z!=null)){
+ const r={p,k:'item',i:chosen}
+ row.append(button('Mundur',()=>mvBump(r,-1)),button('Maju',()=>mvBump(r,1)))
+ }else if(state.items.length>1){
  const atTop=chosen===state.items.length-1
  row.append(button(atTop?'Ke belakang':'Ke depan',()=>commit(()=>{state.items.splice(chosen,1);if(atTop){state.items.unshift(p);chosen=0}else chosen=state.items.push(p)-1})))
  }
@@ -88,7 +91,7 @@ function swapPanel(){
 // Project designs deliberately omit image buffers, camera metadata and crop history.
 function designData(s){
  let {mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp,filter,light,items}=s
- return {pieces:packStrip(s.pieces),letter:s.letter,mixBits:s.mixBits,remixPlan:s.remixPlan,zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.map(p=>({...p,pieces:packStrip(p.pieces),x:Math.round(p.x),y:+p.y.toFixed(5)}))}
+ return {mv:s.mv?structuredClone(s.mv):undefined,pieces:packStrip(s.pieces),letter:s.letter,mixBits:s.mixBits,remixPlan:s.remixPlan,zTag:s.zTag,music:s.music,songEdited:s.songEdited,songTitle:s.songTitle,songArtist:s.songArtist,lyrics:s.lyrics,songStyle:s.songStyle,year:s.year,note:s.note,noteEdited:s.noteEdited,mix:s.mix,cutout:s.cutout,mode,beauty,shape,layout,frame,color,end,pattern,padding,gap,radius,decor,text,custom,ink,font,size,stamp:!!stamp,filter,light,items:items.filter(p=>p.id!=="photoSticker").map(p=>({...p,pieces:packStrip(p.pieces),x:Math.round(p.x),y:+p.y.toFixed(5)}))}
 }
 function parseDesign(d){
  if(!d||!Number.isInteger(d.frame)||!frames[d.frame]||!Array.isArray(d.items)||d.items.length>32)throw Error()
@@ -107,9 +110,16 @@ function parseDesign(d){
  if(typeof d.cutout==='boolean')s.cutout=d.cutout
  if(s.letter===4)s.cutout=false
  s.noteEdited=!!d.noteEdited;s.mix=n(d.mix,0,71)
+ mvParse(s,d,n)
  s.items=d.items.map(p=>{
-  if(typeof p.id!=='string'||(p.id!=='label'&&!Object.hasOwn(stickers,p.id)))throw Error()
+  if(typeof p.id!=='string'||(p.id!=='label'&&p.id!=='player'&&p.id!=='popup'&&!Object.hasOwn(stickers,p.id)))throw Error()
   const out={id:p.id,x:n(p.x,0,1000),y:Number.isFinite(p.y)?clamp(p.y,1,0):.5,w:n(p.w,50,990),angle:n(p.angle,-180,180,0)}
+  if(p.locked)out.locked=true
+  if(p.preset)out.preset=true
+  if(Number.isInteger(p.z))out.z=n(p.z,-100,200)
+  if(p.shadow)out.shadow=n(p.shadow,0,45)
+  if(p.id==='popup')out.value=text(p.value,48)
+  if(p.id==='player')Object.assign(out,{model:n(p.model,0,14),title:text(p.title,55),artist:text(p.artist,46),verse:text(p.verse,105)})
   if(p.id==='label')Object.assign(out,{value:text(p.value,36),letter:n(p.letter,0,4),pieces:readStrip(p.pieces,text(p.value,36),p.letter),outline:!!p.outline,color:hex(p.color,'#ffffff'),font:n(p.font,0,fonts.length-1)})
   return out
  })

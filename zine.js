@@ -81,6 +81,7 @@ function pickZine(s){
  }else if(t&&t.style>=0){s.music=true;s.songStyle=t.style}
 }
 function geometry(l,s={}){
+ if(s.mv)return mvGeometry(l,s)
  const t=zineOf(s)
  let g
  if(!t)g=baseGeometry(l,s)

@@ -64,10 +64,10 @@ function paintPop(c,img,p,b,s,g){
  c.drawImage(img,-(x+w/2)*img.width,-(y+h/2)*img.height)
  c.restore()
 }
-function showCuts(c,s,g,editing){
+function showCuts(c,s,g,editing,only){
  if(s.overlay)return
  g.cells.forEach((b,i)=>{
- const p=s.photo[i];if(!activeCut(p))return
+ if(only!=null&&i!==only)return;const p=s.photo[i];if(!activeCut(p))return
  const img=processPhoto(editing?previewImage(p.img):p.img,s.filter,s.light,s.beauty)
  const {cut,long}=makeCut(p,img,editing),pose=cutPose(p,b,g)
  pasteAt(c,pose.x,pose.y,pose.angle,()=>{
@@ -78,9 +78,10 @@ function showCuts(c,s,g,editing){
  })
  })
 }
-function hitCut(s,g,x,y){
+function hitCut(s,g,x,y,only){
  if(s.mode)return -1
  return g.cells.findLastIndex((b,i)=>{
+ if(only!=null&&i!==only)return false
  const p=s.photo[i]
  if(!activeCut(p))return false
  const pose=cutPose(p,b,g),q=rotatePoint(x-pose.x,y-pose.y,-pose.angle)

@@ -157,7 +157,8 @@ function draftSaveForm(existing){
  let id=existing?.id||crypto.randomUUID?.()||String(Date.now()),snapshot=clone(state)
  try{
  const info={id,name:field.value.trim(),modified:Date.now(),mode:snapshot.mode}
- const entry={id,info,design:designData(snapshot),photo:await packPhotos(snapshot.photo),clip:await packPhotos(snapshot.clip),stamp:snapshot.stamp,user:snapshot.user,speed}
+ const media=snapshot.items.map((p,idx)=>({...p,idx})).filter(p=>p.id==='photoSticker')
+ const entry={id,info,privateMedia:await packPhotos(media),background:snapshot.background?await packPhotos([{img:snapshot.background}]):null,design:designData(snapshot),photo:await packPhotos(snapshot.photo),clip:await packPhotos(snapshot.clip),stamp:snapshot.stamp,user:snapshot.user,speed}
  if(!status.isConnected||!modal.open)return
  await draftStore('put',id,entry);studioStats('feature','draft')
  if(status.isConnected){currentDraft=id;modal.close();notify('Draf tersimpan di perangkat ini.')}
@@ -184,6 +185,8 @@ async function draftMenu(){
  list.inert=true;note.textContent='Membuka…'
  const d=await draftStore('read',info.id)
  const restored={...parseDesign(d.design),photo:await unpackPhotos(d.photo),clip:await unpackPhotos(d.clip),stamp:d.stamp,user:d.user}
+ if(d.background)restored.background=(await unpackPhotos(d.background))[0].img
+ for(const p of await unpackPhotos(d.privateMedia)||[])restored.items.splice(p.idx,0,p)
  if(!list.isConnected||!modal.open)return
  currentDraft=d.id;speed=d.speed||1;$('rate').value=String(speed);phase=0;playing=true
  commit(()=>{state=restored;slot=chosen=-1;page=Math.floor(state.frame/6);tab='Bingkai';zoomTo(1)})

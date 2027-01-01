@@ -6,7 +6,7 @@ Object.assign(paths,{
  face:'M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M8 9v1m8-1v1m-7 4q3 4 6 0',
  pause:'M9 5v14m6-14v14',play:'M6 4l13 8-13 8Z'
 })
-let phase=0,playing=true,lastStep=0,selectSet='Pixel',findSticker='',speed=1
+let phase=0,playing=true,lastStep=0,selectSet='Real · Jurnal',findSticker='',speed=1
 const track=()=>state.clip||state.photo.slice(0,count()).filter(p=>p.img)
 function orderFor(n){
  const order=Array.from({length:n},(_,i)=>i)
@@ -54,10 +54,10 @@ function initPack(){
  const pack=$('pack')
  galleryOrder.forEach(i=>pack.add(new Option(groups[i],i)));pack.value=page;pack.onchange=()=>{page=+pack.value;controls()}
  const wrap=$('layouts').parentElement,top=document.createElement('div')
- top.className='row';top.append(wrap.firstElementChild,button('Galeri · 174',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
+ top.className='row';top.append(wrap.firstElementChild,button('Galeri · 234',catalog,'Bingkai','link allFrames'));wrap.prepend(top)
  if(state.mode){
  let row=$('layouts').parentElement;row.innerHTML='<div class="row"><h3>'+modes[state.mode]+'</h3><span class="meta">'+track().length+' gambar</span></div><p class="sub">Rekam 2 detik atau unggah 2–20 foto berurutan. Ketuk pratinjau untuk menjeda.</p>'
- row.firstChild.prepend(button("Galeri · 174",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
+ row.firstChild.prepend(button("Galeri · 234",catalog,"Bingkai","link allFrames"));if(state.clip)row.append(button('Pakai urutan mode Foto',()=>commit(()=>{state.clip=null;phase=0}),'reset','link'))
  let hidden=document.createElement('div');hidden.id='layouts';hidden.hidden=true;row.append(hidden)
  }
 }
@@ -145,7 +145,10 @@ function skinLight(c,img,value){
 }
 function stickerLibrary(active){
  let shell=document.createElement('div');shell.className='block picker'
- if(!active)freeLabelButton()
+ if(!active){
+ freeLabelButton()
+ mvRow(button('Widget musik',mvAddWidget,'plus'),button('Stiker foto',()=>mvFile(false),'image'))
+ }
  panel.append(shell)
  if(!state.mode)addFitButton(shell)
  else shell.append(Object.assign(document.createElement('p'),{className:'sub',textContent:'Untuk aksesori yang mengikuti wajah, pilih efek di kamera sebelum merekam.'}))
@@ -154,12 +157,12 @@ function stickerLibrary(active){
  group.add(new Option('Semua','*'));for(let name in stickerSets)group.add(new Option(name,name));group.value=selectSet;search.value=findSticker
  function display(){
  list.replaceChildren()
- const keys=(findSticker||selectSet==='*'?Object.keys(stickers):stickerSets[selectSet]).filter(id=>(stickers[id]+' '+id).toLowerCase().includes(findSticker.toLowerCase()))
+ const keys=(findSticker||selectSet==='*'?Object.keys(stickers):stickerSets[selectSet]).filter(id=>(stickers[id]+' '+id+(id.startsWith('real')?' realistis':'')).toLowerCase().includes(findSticker.toLowerCase()))
  if(!keys.length){list.textContent='Tidak ditemukan.';return}
  for(const id of keys){
  const b=button('',()=>{
  if(!room())return
- studioStats('sticker',id);commit(()=>{let w=id in words?380:id in wearables?280:180;chosen=state.items.push({id,x:500+state.items.length%4*25,y:.46,w,angle:0})-1});reveal()
+ studioStats('sticker',id);commit(()=>{let w=id.startsWith('real')?235:id in words?380:id in wearables?280:180;chosen=state.items.push({id,x:500+state.items.length%4*25,y:.46,w,angle:0})-1});reveal()
  },null,'sticker')
  b.title=b.ariaLabel=stickers[id];let cv=canvas(136);sticker(cv.getContext('2d'),id,68,68,128);b.append(cv);list.append(b)
  }
@@ -265,7 +268,7 @@ function cameraEffects(video,shoot){
  return {reflect:v=>{mirror=v;faces=[];overlay.getContext('2d').clearRect(0,0,560,560)},lock:()=>{sel.disabled=true},stamp}
 }
 
-const galleryOrder=[25,26,27,28,23,24,17,18,19,20,21,22,13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
+const galleryOrder=[29,30,31,32,33,34,35,36,37,38,25,26,27,28,23,24,17,18,19,20,21,22,13,14,15,16,12,...Array.from({length:12},(_,i)=>(i+4)%12)]
 function catalog(){
  let liked=new Set()
  try{liked=new Set(JSON.parse(localStorage.getItem('klikbooth-favorites')||'[]'))}catch{}
@@ -282,7 +285,7 @@ function catalog(){
  title.textContent=groups[j];grid.className='grid frameSet';group.append(title,grid)
  for(let i=j*6;i<j*6+6;i++){
  const frame=frames[i]
- if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]+(j>=17?' kolase '+(j>=21&&j<=22?' lagu lirik music '+(j===21?'scrapbook':'pixel'):''):'')+(paperOf({frame:i})?' scrapbook twibbon kolase':'')).toLowerCase().includes(q))continue
+ if((only&&!liked.has(i))||!(frame[0]+' '+frame[2]+' '+groups[j]+(j>=17?(j>=29?' scrapbook memoryverse kolase ':' kolase ')+(j>=21&&j<=22?' lagu lirik music '+(j===21?'scrapbook':'pixel'):''):'')+(paperOf({frame:i})?' scrapbook twibbon kolase':'')).toLowerCase().includes(q))continue
  n++
  let div=document.createElement('div');div.className='galleryTile'
  const thumb=tile(frame[0],i===state.frame,()=>{modal.close();commit(()=>{page=j;chooseFrame(state,i)});reveal()},div)

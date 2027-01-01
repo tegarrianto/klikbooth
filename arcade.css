@@ -185,3 +185,18 @@ footer button{color:var(--soft);font:600 14px DM;padding:8px 5px}
 .publicItem img{width:96px;border-radius:5px}
 #closeCard{gap:10px}
 @media(max-width:410px){#modal:has(.shareBox){padding:16px}.shareBox,.cardLinks{gap:10px}}
+
+.mvbar{display:flex;gap:8px;flex:none;align-items:center}
+.mvbar:before{content:'MEMORYVERSE';font:17px F7,monospace;color:#ffb2d9;margin-right:auto}
+.mvbtn,.mvLayer button{min-height:36px;padding:6px 9px;border:1px solid #aa8fd190;border-radius:9px;font-size:13px;font-weight:700;color:inherit;background:#ab88d51a;line-height:1.15}
+.mvbtn svg{width:15px;height:15px;vertical-align:middle;margin-right:4px}
+.mvbar [aria-pressed=true],.mvLayer [aria-pressed=true],.mvbtn:hover,.mvLayer button:hover{background:#ffd5e8;color:#391c46}
+.mvLayer{display:grid;grid-template-columns:minmax(0,1fr) 39px 39px 62px;gap:6px;align-items:stretch}
+.mvLayer .mvlName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.mvLayer button:disabled{opacity:.52}
+#panel select{max-width:100%}
+#panel .row>select:not(:only-child){min-width:0;max-width:60%}
+#panel .fontTabs{display:flex;flex-wrap:wrap}
+@media(max-width:390px){.mvbar:before{font-size:14px}.mvbar{gap:4px}.mvbtn{font-size:12px;padding:5px 7px}}
+
+.faceGroups{flex-wrap:wrap}.faceGroups button{min-width:29%}.mvbar .mvbtn{display:flex;align-items:center}.mvbar{flex-wrap:wrap}

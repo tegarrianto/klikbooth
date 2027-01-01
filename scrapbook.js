@@ -271,7 +271,7 @@ function paperFields(){
 }
 function paperTools(){
  const row=document.createElement('div');row.className='paperBar quickZine'
- for(const [label,index] of [['Scrapbook',23],['Pixel',19],['Musik',21]]){
+ for(const [label,index] of [['Memory',29],['Scrapbook',23],['Pixel',19],['Musik',21]]){
  const b=button(label,()=>{commit(()=>{page=index;chooseFrame(state,6*page);slot=chosen=-1;zoomTo(1)});reveal()},null,'link')
  b.setAttribute('aria-pressed',page===index||page===index+1||(index===23&&[17,18,14,15,16].includes(page)))
  row.append(b)
@@ -281,14 +281,14 @@ function paperTools(){
  if(!state.mode)mix.append(button('Potong foto',cutSelector,null,'link cutLink'))
  mix.append(mixButton())
  row.after(mix)
- if(paperOf(state)||zineOf(state)||state.music){
+ if(state.mv||paperOf(state)||zineOf(state)||state.music){
  const edit=document.createElement('div');edit.className='paperBar'
  edit.append(button(state.music?'Edit lagu':'Edit tulisan',()=>{tab='Teks';controls();panel.scrollTop=0;reveal()},'Teks','link'),button('PNG transparan',paperExport,'download','link'))
  mix.after(edit)
  }
 }
 function paperExport(){
- const template={...clone(state),mode:0,layout:state.mode?0:state.layout,clip:null,photo:Array.from({length:6},blank),overlay:true}
+ const template={...clone(state),items:state.items.filter(p=>p.id!=='photoSticker'),mode:0,layout:state.mode?0:state.layout,clip:null,photo:Array.from({length:6},blank),overlay:true}
  dialog('PNG transparan','<img id="export" class="cutoutPreview" alt="Bingkai dengan area foto transparan"><p class="sub">Hanya bingkai, stiker, dan tulisan. Area kotak-kotak akan transparan. Letakkan foto di bawah PNG ini di editor lain.</p><button class="primary" disabled id="savePaper">Menyiapkan bingkai…</button>')
  const img=$('export'),save=$('savePaper'),cv=canvas(1)
  let url

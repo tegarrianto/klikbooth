@@ -105,10 +105,10 @@ async function shareDesign(){
  try{snapshot=shareSnapshot()}catch{return notify('Desain tidak bisa dibagikan. Simpan ke Koleksi dulu.')}
  const {s,code}=snapshot
  const title=s.text.trim()||frames[s.frame][0]
- dialog('Bagikan desain','<section class="shareBox"><div class="cardView">Menyiapkan preview…</div><p class="cardNote">Siapa pun yang punya link bisa lihat desain, teks, dan stikermu. Foto dan rekaman tetap di perangkat ini.</p><div class="cardLinks"></div><small role="status" class="cardStatus"></small><div class="cardOptions"></div></section>')
+ dialog('Bagikan desain','<section class="shareBox"><div class="cardView">Menyiapkan preview…</div><p class="cardNote">Siapa pun yang punya link bisa lihat desain, teks, dan stikermu. Foto, stiker pribadi, latar upload, dan rekaman tetap di perangkat ini.</p><div class="cardLinks"></div><small role="status" class="cardStatus"></small><div class="cardOptions"></div></section>')
  const box=$('body').querySelector('.shareBox'),view=box.querySelector('.cardView'),actions=box.querySelector('.cardLinks'),status=box.querySelector('.cardStatus'),opts=box.querySelector('.cardOptions')
  const local=button('Link tanpa preview khusus',()=>{
- actions.replaceChildren();linkActions(actions,location.origin+location.pathname+'?v=12#d='+code,title)
+ actions.replaceChildren();linkActions(actions,location.origin+location.pathname+'?v=13#d='+code,title)
  status.textContent='Desain disimpan di link. Aplikasi chat bisa menampilkan sampul umum Kedipita.'
  local.remove()
  },null,'link')
